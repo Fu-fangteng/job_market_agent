@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>求职市场情报 — 评估报告 | FractFlow Agent</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-deep: #060b14;
+            --bg-primary: #0b1120;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2332;
+            --bg-elevated: #182230;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-medium: rgba(255, 255, 255, 0.10);
+            --border-active: rgba(255, 255, 255, 0.18);
+            --text-primary: #e8ecf2;
+            --text-secondary: #a1aab8;
+            --text-muted: #6b7280;
+            --accent-blue: #3b82f6;
+            --accent-blue-glow: rgba(59, 130, 246, 0.35);
+            --accent-purple: #8b5cf6;
+            --accent-purple-glow: rgba(139, 92, 246, 0.35);
+            --accent-emerald: #10b981;
+            --accent-emerald-glow: rgba(16, 185, 129, 0.35);
+            --accent-amber: #f59e0b;
+            --accent-amber-glow: rgba(245, 158, 11, 0.35);
+            --accent-rose: #f43f5e;
+            --accent-cyan: #06b6d4;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 24px;
+            --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.25);
+            --shadow-elevated: 0 2px 4px rgba(0,0,0,0.5), 0 8px 32px rgba(0,0,0,0.35);
+            --transition-fast: 0.2s cubic-bezier(0.4,0,0.2,1);
+            --transition-smooth: 0.35s cubic-bezier(0.4,0,0.2,1);
+            --font-mono: 'SF Mono','Cascadia Code','JetBrains Mono','Fira Code','Consolas','Monaco',monospace;
+            --font-sans: 'Inter','SF Pro Display','PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,-apple-system,sans-serif;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; font-size:15px; }
+        body { font-family:var(--font-sans); background:var(--bg-deep); color:var(--text-primary); min-height:100vh; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+        #particle-canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; opacity:0.55; }
+        .app-container { position:relative; z-index:1; max-width:1400px; margin:0 auto; padding:24px 28px 60px; }
+
+        /* Header */
+        .header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:20px 28px; margin-bottom:24px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); backdrop-filter:blur(18px); box-shadow:var(--shadow-card); position:relative; overflow:hidden; }
+        .header::before { content:''; position:absolute; top:-60%; left:-20%; width:60%; height:220%; background:radial-gradient(ellipse,rgba(59,130,246,0.06) 0%,transparent 70%); pointer-events:none; }
+        .header-brand { display:flex; align-items:center; gap:14px; z-index:1; }
+        .header-logo { width:44px; height:44px; border-radius:var(--radius-sm); background:linear-gradient(135deg,#1e3a5f 0%,#3b82f6 50%,#8b5cf6 100%); display:flex; align-items:center; justify-content:center; font-size:1.5rem; box-shadow:0 0 24px rgba(59,130,246,0.3); flex-shrink:0; }
+        .header-title { font-size:1.35rem; font-weight:700; letter-spacing:-0.01em; color:var(--text-primary); line-height:1.2; }
+        .header-subtitle { font-size:0.8rem; color:var(--text-secondary); font-weight:400; letter-spacing:0.02em; }
+        .header-meta { display:flex; align-items:center; gap:20px; flex-wrap:wrap; z-index:1; }
+        .header-badge { display:flex; align-items:center; gap:7px; padding:8px 14px; border-radius:24px; font-size:0.8rem; font-weight:500; border:1px solid var(--border-medium); background:var(--bg-elevated); white-space:nowrap; }
+        .status-dot { width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 10px rgba(16,185,129,0.7); animation:status-pulse 2.5s ease-in-out infinite; }
+        @keyframes status-pulse { 0%,100% { box-shadow:0 0 8px rgba(16,185,129,0.6); } 50% { box-shadow:0 0 20px rgba(16,185,129,1); } }
+        .header-date { color:var(--text-muted); font-size:0.78rem; font-family:var(--font-mono); }
+
+        /* Tab Nav */
+        .tab-nav { display:flex; gap:6px; margin-bottom:22px; background:var(--bg-card); border-radius:var(--radius-md); padding:5px; border:1px solid var(--border-subtle); flex-wrap:wrap; box-shadow:var(--shadow-card); position:sticky; top:16px; z-index:10; backdrop-filter:blur(14px); }
+        .tab-btn { flex:1; min-width:100px; padding:11px 18px; border:none; background:transparent; color:var(--text-secondary); border-radius:10px; cursor:pointer; font-size:0.88rem; font-weight:500; transition:var(--transition-smooth); font-family:var(--font-sans); white-space:nowrap; position:relative; letter-spacing:0.01em; }
+        .tab-btn:hover { color:var(--text-primary); background:rgba(255,255,255,0.03); }
+        .tab-btn.active { background:var(--bg-elevated); color:#fff; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,0.3); border:1px solid var(--border-active); }
+        .tab-btn.active::after { content:''; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); width:20px; height:3px; border-radius:3px; }
+        .tab-btn.tab-f1.active::after { background:var(--accent-blue); }
+        .tab-btn.tab-f2.active::after { background:var(--accent-purple); }
+
+        .tab-btn.tab-match.active::after { background: var(--accent-cyan); }
+        .tab-btn.tab-f3.active::after { background:var(--accent-emerald); }
+        .tab-btn.tab-overview.active::after { background:var(--accent-amber); }
+        .tab-icon { margin-right:6px; font-size:0.9rem; }
+        .tab-content { display:none; animation:fadeSlideIn 0.4s ease; }
+        .tab-content.active { display:block; }
+        @keyframes fadeSlideIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+        /* Section Intro Cards */
+        .section-intro-card { display:flex; align-items:flex-start; gap:16px; background:var(--bg-card); border:1px solid var(--border-medium); border-radius:var(--radius-lg); padding:20px 24px; margin-bottom:18px; position:relative; overflow:hidden; }
+        .section-intro-card.f1-intro { border-left:4px solid var(--accent-blue); }
+        .section-intro-card.f2-intro { border-left:4px solid var(--accent-purple); }
+        .section-intro-card.f3-intro { border-left:4px solid var(--accent-emerald); }
+        .intro-icon { font-size:2rem; flex-shrink:0; margin-top:2px; }
+        .intro-title { font-size:1rem; font-weight:700; color:var(--text-primary); margin-bottom:6px; }
+        .intro-desc { font-size:0.8rem; color:var(--text-secondary); line-height:1.65; }
+        .intro-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+        .intro-tag { padding:3px 10px; border-radius:12px; font-size:0.68rem; font-weight:600; background:rgba(255,255,255,0.06); color:var(--text-muted); border:1px solid var(--border-subtle); }
+
+        /* Eval Principles Card */
+        .eval-principles-card { background:var(--bg-card); border:1px solid var(--border-medium); border-radius:var(--radius-lg); padding:20px 24px; margin-bottom:18px; }
+        .eval-principles-title { font-size:0.88rem; font-weight:700; color:var(--text-primary); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+        .eval-principles-grid { display:grid; grid-template-columns:1fr 1.6fr 1fr; gap:14px; }
+        @media(max-width:900px){ .eval-principles-grid { grid-template-columns:1fr; } }
+        .principle-box { background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:14px 16px; }
+        .principle-num { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent-blue); margin-bottom:6px; }
+        .principle-heading { font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom:8px; }
+        .principle-desc { font-size:0.75rem; color:var(--text-secondary); line-height:1.6; }
+        .metric-row { display:flex; flex-direction:column; gap:2px; padding:8px 0; border-bottom:1px solid var(--border-subtle); }
+        .metric-row:last-child { border-bottom:none; padding-bottom:0; }
+        .metric-row:first-child { padding-top:0; }
+        .metric-top { display:flex; justify-content:space-between; align-items:center; }
+        .metric-label { font-size:0.78rem; font-weight:600; color:var(--text-primary); }
+        .metric-weight { font-size:0.68rem; font-weight:700; color:var(--accent-amber); font-family:var(--font-mono); }
+        .metric-detail { font-size:0.71rem; color:var(--text-muted); line-height:1.5; margin-top:2px; }
+        .principle-formula { background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:8px; padding:10px 14px; font-family:var(--font-mono); font-size:0.74rem; color:#93c5fd; text-align:center; margin-bottom:8px; line-height:1.6; }
+        .principle-scale { font-size:0.7rem; color:var(--text-muted); text-align:center; line-height:1.6; }
+        .scale-row { display:flex; justify-content:center; gap:12px; margin-top:6px; flex-wrap:wrap; }
+        .scale-item { display:flex; align-items:center; gap:4px; font-size:0.68rem; }
+        .scale-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+        /* Score Cards */
+        .score-cards-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+        @media(max-width:900px){ .score-cards-row { grid-template-columns:repeat(2,1fr); } }
+        @media(max-width:500px){ .score-cards-row { grid-template-columns:1fr; } }
+        .score-card { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:18px 20px; text-align:center; transition:var(--transition-smooth); cursor:default; position:relative; overflow:hidden; box-shadow:var(--shadow-card); }
+        .score-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-elevated); border-color:var(--border-active); }
+        .score-card.card-overall { border-top:3px solid var(--accent-amber); }
+        .score-card.card-f1 { border-top:3px solid var(--accent-blue); }
+        .score-card.card-f2 { border-top:3px solid var(--accent-purple); }
+        .score-card.card-f3 { border-top:3px solid var(--accent-emerald); }
+        .score-card-label { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:6px; font-weight:500; }
+        .score-card-value { font-size:2.8rem; font-weight:700; letter-spacing:-0.02em; line-height:1; }
+        .score-card.card-overall .score-card-value { background:linear-gradient(180deg,#fcd34d 20%,#f59e0b 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .score-card.card-f1 .score-card-value { background:linear-gradient(180deg,#93c5fd 20%,#3b82f6 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .score-card.card-f2 .score-card-value { background:linear-gradient(180deg,#c4b5fd 20%,#8b5cf6 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .score-card.card-f3 .score-card-value { background:linear-gradient(180deg,#6ee7b7 20%,#10b981 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .score-card-sub { font-size:0.72rem; color:var(--text-muted); margin-top:2px; }
+        .score-card-trend { display:inline-flex; align-items:center; gap:3px; font-size:0.7rem; font-weight:600; margin-top:4px; }
+        .trend-up { color:#10b981; }
+        .trend-down { color:#f43f5e; }
+
+        /* Charts Grid */
+        .charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+        @media(max-width:1000px){ .charts-grid { grid-template-columns:1fr; } }
+        .chart-panel { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:20px 22px; box-shadow:var(--shadow-card); transition:var(--transition-smooth); position:relative; }
+        .chart-panel:hover { border-color:var(--border-medium); }
+        .chart-panel-title { font-size:0.85rem; font-weight:600; color:var(--text-secondary); margin-bottom:8px; letter-spacing:0.02em; text-transform:uppercase; }
+        .chart-panel-desc { font-size:0.74rem; color:var(--text-muted); margin-bottom:14px; line-height:1.55; }
+        .chart-wrap { position:relative; width:100%; height:320px; }
+        .chart-wrap canvas { width:100% !important; height:100% !important; }
+        .chart-wrap.short { height:260px; }
+
+        /* Chart Legend */
+        .chart-legend-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-subtle); }
+        .legend-item { display:flex; align-items:center; gap:6px; font-size:0.7rem; color:var(--text-secondary); }
+        .legend-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+        .legend-bar { width:24px; height:8px; border-radius:4px; flex-shrink:0; }
+
+        /* System Metrics */
+        .sys-metrics-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+        @media(max-width:700px){ .sys-metrics-row { grid-template-columns:1fr 1fr; } }
+        .sys-metric-card { background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:14px 16px; display:flex; align-items:center; gap:12px; transition:var(--transition-fast); }
+        .sys-metric-card:hover { border-color:var(--border-medium); background:var(--bg-card-hover); }
+        .sys-metric-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+        .sys-metric-icon.icon-latency { background:rgba(245,158,11,0.15); color:var(--accent-amber); }
+        .sys-metric-icon.icon-success { background:rgba(16,185,129,0.15); color:var(--accent-emerald); }
+        .sys-metric-icon.icon-overall { background:rgba(139,92,246,0.15); color:var(--accent-purple); }
+        .sys-metric-value { font-size:1.2rem; font-weight:700; letter-spacing:-0.01em; }
+        .sys-metric-label { font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; }
+
+        /* Data Table */
+        .table-panel { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:18px 20px; box-shadow:var(--shadow-card); overflow-x:auto; }
+        .table-panel-title { font-size:0.85rem; font-weight:600; color:var(--text-secondary); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.02em; }
+        .data-table { width:100%; border-collapse:collapse; font-size:0.82rem; min-width:700px; }
+        .data-table th { text-align:left; padding:10px 12px; color:var(--text-muted); font-weight:500; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; border-bottom:2px solid var(--border-medium); white-space:nowrap; }
+        .data-table td { padding:11px 12px; border-bottom:1px solid var(--border-subtle); color:var(--text-secondary); vertical-align:top; line-height:1.5; }
+        .data-table tbody tr:hover { background:rgba(255,255,255,0.02); }
+        .badge-func { display:inline-block; padding:3px 10px; border-radius:12px; font-size:0.68rem; font-weight:600; letter-spacing:0.03em; white-space:nowrap; }
+        .badge-f1 { background:rgba(59,130,246,0.2); color:#93c5fd; }
+        .badge-f2 { background:rgba(139,92,246,0.2); color:#c4b5fd; }
+        .badge-f3 { background:rgba(16,185,129,0.2); color:#6ee7b7; }
+        .score-pill { display:inline-block; padding:4px 10px; border-radius:14px; font-weight:700; font-size:0.78rem; font-family:var(--font-mono); }
+        .score-high { background:rgba(16,185,129,0.18); color:#6ee7b7; }
+        .score-mid { background:rgba(245,158,11,0.18); color:#fcd34d; }
+        .score-low { background:rgba(244,63,94,0.18); color:#fda4af; }
+
+        /* Heatmap */
+        .heatmap-container { overflow-x:auto; padding:4px 0; }
+        .heatmap-grid { display:grid; gap:2px; min-width:500px; }
+        .heatmap-cell { aspect-ratio:1.6/1; min-width:48px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:600; cursor:pointer; transition:all 0.2s ease; position:relative; font-family:var(--font-mono); color:transparent; user-select:none; }
+        .heatmap-cell:hover { transform:scale(1.12); z-index:3; box-shadow:0 4px 16px rgba(0,0,0,0.5); color:#fff; }
+        .heatmap-label { font-size:0.7rem; color:var(--text-muted); display:flex; align-items:center; padding:2px 6px; font-weight:500; white-space:nowrap; }
+        .heatmap-label.col-label { justify-content:center; font-weight:600; color:var(--text-secondary); font-size:0.72rem; }
+        .heatmap-label.row-label { justify-content:flex-end; padding-right:10px; }
+        .heatmap-legend-wrap { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+        .heatmap-legend-title { font-size:0.7rem; color:var(--text-muted); font-weight:500; white-space:nowrap; }
+        .heatmap-gradient-bar { width:140px; height:10px; border-radius:5px; background:linear-gradient(90deg,rgb(20,30,60) 0%,rgb(30,80,160) 40%,rgb(40,160,220) 70%,rgb(60,200,240) 100%); flex-shrink:0; }
+        .heatmap-legend-labels { display:flex; justify-content:space-between; width:140px; font-size:0.65rem; color:var(--text-muted); }
+        .heatmap-legend-meaning { display:flex; gap:14px; margin-top:8px; flex-wrap:wrap; }
+        .heatmap-meaning-item { display:flex; align-items:center; gap:5px; font-size:0.68rem; color:var(--text-secondary); }
+        .heatmap-meaning-swatch { width:12px; height:12px; border-radius:3px; flex-shrink:0; }
+
+        /* Filter Chips */
+        .filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
+        .filter-chip { padding:7px 14px; border-radius:20px; font-size:0.76rem; cursor:pointer; border:1px solid var(--border-medium); background:var(--bg-elevated); color:var(--text-secondary); transition:var(--transition-fast); font-family:var(--font-sans); white-space:nowrap; user-select:none; }
+        .filter-chip:hover { border-color:var(--border-active); color:#fff; }
+        .filter-chip.active { background:rgba(59,130,246,0.2); border-color:var(--accent-blue); color:#93c5fd; font-weight:600; }
+        .filter-label { font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-right:4px; font-weight:500; }
+
+        /* F1 Output Display */
+        .output-tabs-row { display:flex; gap:6px; margin-bottom:12px; }
+        .output-tab-btn { padding:5px 14px; border-radius:8px; font-size:0.74rem; font-weight:500; border:1px solid var(--border-medium); background:transparent; color:var(--text-muted); cursor:pointer; font-family:var(--font-sans); transition:var(--transition-fast); }
+        .output-tab-btn.active { background:var(--bg-elevated); color:var(--text-primary); border-color:var(--border-active); }
+        .output-view { display:none; }
+        .output-view.active { display:block; }
+
+        /* Structured Output */
+        .structured-section { margin-bottom:12px; }
+        .structured-section-header { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent-blue); margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid rgba(59,130,246,0.2); }
+        .query-params { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+        .query-param { padding:3px 10px; border-radius:10px; font-size:0.72rem; font-weight:600; background:rgba(59,130,246,0.12); color:#93c5fd; border:1px solid rgba(59,130,246,0.2); }
+        .demand-rank-list { display:flex; flex-direction:column; gap:5px; }
+        .demand-rank-item { display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:6px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); }
+        .rank-num { font-size:0.68rem; font-weight:700; font-family:var(--font-mono); color:var(--text-muted); width:18px; flex-shrink:0; }
+        .rank-role { font-size:0.78rem; font-weight:600; color:var(--text-primary); flex:1; }
+        .rank-count { font-size:0.72rem; font-family:var(--font-mono); color:var(--text-secondary); }
+        .rank-trend { font-size:0.7rem; font-weight:600; padding:2px 7px; border-radius:8px; white-space:nowrap; }
+        .trend-up-badge { background:rgba(16,185,129,0.15); color:#6ee7b7; }
+        .trend-flat-badge { background:rgba(107,114,128,0.15); color:#9ca3af; }
+        .trend-down-badge { background:rgba(244,63,94,0.15); color:#fda4af; }
+        .skill-freq-row { display:flex; gap:8px; flex-wrap:wrap; }
+        .skill-freq-item { display:flex; flex-direction:column; gap:2px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:8px; padding:8px 12px; min-width:80px; }
+        .skill-freq-name { font-size:0.76rem; font-weight:700; color:var(--text-primary); }
+        .skill-freq-count { font-size:0.68rem; color:var(--text-muted); font-family:var(--font-mono); }
+
+        /* Raw Output */
+        .raw-output-block { background:#0a0e17; border:1px solid var(--border-medium); border-radius:var(--radius-md); padding:16px 18px; font-family:var(--font-mono); font-size:0.75rem; color:#c9d1d9; line-height:1.7; overflow-x:auto; white-space:pre-wrap; max-height:320px; overflow-y:auto; }
+        .raw-output-block .key { color:#ffa657; }
+        .raw-output-block .str { color:#a5d6ff; }
+        .raw-output-block .num { color:#79c0ff; }
+        .raw-output-block .br { color:#8b949e; }
+
+        /* Skill Table */
+        .skill-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+        .skill-table th { text-align:left; padding:10px 14px; color:var(--text-muted); font-weight:500; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; border-bottom:2px solid var(--border-medium); }
+        .skill-table td { padding:10px 14px; border-bottom:1px solid var(--border-subtle); color:var(--text-secondary); vertical-align:middle; }
+        .skill-table tbody tr:hover { background:rgba(255,255,255,0.02); }
+        .tag-required { display:inline-block; padding:3px 10px; border-radius:12px; font-size:0.68rem; font-weight:600; background:rgba(244,63,94,0.18); color:#fda4af; }
+        .tag-preferred { display:inline-block; padding:3px 10px; border-radius:12px; font-size:0.68rem; font-weight:600; background:rgba(245,158,11,0.18); color:#fcd34d; }
+        .coverage-bar-bg { width:100%; height:6px; background:var(--bg-elevated); border-radius:3px; overflow:hidden; margin-top:3px; }
+        .coverage-bar-fill { height:100%; border-radius:3px; transition:width 0.5s ease; }
+
+        /* Match Visualization */
+        .match-selector-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+        .match-job-btn { padding:7px 16px; border-radius:20px; font-size:0.78rem; font-weight:500; border:1px solid var(--border-medium); background:var(--bg-elevated); color:var(--text-secondary); cursor:pointer; transition:var(--transition-fast); font-family:var(--font-sans); }
+        .match-job-btn:hover { border-color:var(--border-active); color:var(--text-primary); }
+        .match-job-btn.active { background:rgba(139,92,246,0.2); border-color:var(--accent-purple); color:#c4b5fd; font-weight:600; }
+        .match-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+        @media(max-width:768px){ .match-detail-grid { grid-template-columns:1fr; } }
+        .match-card { background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:16px 18px; }
+        .match-card-header { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center; gap:6px; }
+        .match-job-title-text { font-size:1.05rem; font-weight:700; color:#fff; margin-bottom:3px; }
+        .match-job-company { font-size:0.78rem; color:var(--text-secondary); margin-bottom:3px; }
+        .match-job-salary { font-size:0.74rem; color:var(--accent-emerald); font-weight:600; margin-bottom:12px; }
+        .match-section-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--accent-blue); margin-bottom:5px; margin-top:10px; }
+        .match-desc-text { font-size:0.75rem; color:var(--text-secondary); line-height:1.6; }
+        .match-req-list { list-style:none; display:flex; flex-direction:column; gap:3px; }
+        .match-req-list li { font-size:0.74rem; color:var(--text-secondary); line-height:1.5; padding-left:12px; position:relative; }
+        .match-req-list li::before { content:'·'; position:absolute; left:0; color:var(--accent-blue); font-weight:700; }
+        .match-resume-name { font-size:1.05rem; font-weight:700; color:#fff; margin-bottom:2px; }
+        .match-resume-edu { font-size:0.76rem; color:var(--text-secondary); margin-bottom:12px; }
+        .match-exp-list { list-style:none; display:flex; flex-direction:column; gap:3px; }
+        .match-exp-list li { font-size:0.74rem; color:var(--text-secondary); line-height:1.5; padding-left:12px; position:relative; }
+        .match-exp-list li::before { content:'·'; position:absolute; left:0; color:var(--accent-purple); font-weight:700; }
+        .match-skills-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+        .match-skill-tag { padding:3px 10px; border-radius:12px; font-size:0.7rem; font-weight:500; background:rgba(139,92,246,0.15); color:#c4b5fd; border:1px solid rgba(139,92,246,0.2); }
+
+        /* Capability Matching */
+        .match-cap-panel { border:1px solid var(--border-subtle); border-radius:var(--radius-md); overflow:hidden; }
+        .match-cap-panel-header { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border-subtle); }
+        .match-cap-panel-title { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-secondary); }
+        .match-overall-badge { font-size:0.85rem; font-weight:700; font-family:var(--font-mono); }
+        .match-cap-row { display:grid; grid-template-columns:160px 1fr 52px 72px; gap:14px; align-items:center; padding:11px 18px; border-bottom:1px solid var(--border-subtle); transition:var(--transition-fast); }
+        .match-cap-row:last-child { border-bottom:none; }
+        .match-cap-row:hover { background:rgba(255,255,255,0.015); }
+        .match-cap-name { font-size:0.82rem; font-weight:600; color:var(--text-primary); }
+        .match-cap-bar-bg { height:8px; background:var(--bg-elevated); border-radius:4px; overflow:hidden; }
+        .match-cap-bar-fill { height:100%; border-radius:4px; transition:width 0.9s cubic-bezier(0.4,0,0.2,1); }
+        .fill-excellent { background:linear-gradient(90deg,#10b981,#34d399); }
+        .fill-good { background:linear-gradient(90deg,#3b82f6,#60a5fa); }
+        .fill-mid { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+        .fill-low { background:linear-gradient(90deg,#f43f5e,#fb7185); }
+        .match-cap-score { font-size:0.78rem; font-weight:700; font-family:var(--font-mono); color:var(--text-secondary); text-align:right; }
+        .match-cap-status { font-size:0.68rem; font-weight:600; padding:3px 8px; border-radius:10px; text-align:center; white-space:nowrap; }
+        .status-excellent { background:rgba(16,185,129,0.15); color:#6ee7b7; }
+        .status-good { background:rgba(59,130,246,0.15); color:#93c5fd; }
+        .status-mid { background:rgba(245,158,11,0.15); color:#fcd34d; }
+        .status-low { background:rgba(244,63,94,0.15); color:#fda4af; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width:5px; height:5px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:8px; }
+        ::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.2); }
+
+        @media(max-width:768px){
+            .app-container { padding:12px 10px 40px; }
+            .header { padding:14px 16px; flex-direction:column; align-items:flex-start; }
+            .header-title { font-size:1.1rem; }
+            .score-card-value { font-size:2rem; }
+            .charts-grid { grid-template-columns:1fr; }
+            .chart-wrap { height:250px; }
+            .tab-btn { font-size:0.75rem; padding:9px 10px; }
+            .match-cap-row { grid-template-columns:110px 1fr 46px 60px; gap:8px; }
+        }
+
+        /* ── Match Viz Tab ── */
+        .match-job-selector {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 4px 0 12px;
+            margin-bottom: 18px;
+            scrollbar-width: thin;
+        }
+        .match-job-card {
+            flex-shrink: 0;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-medium);
+            background: var(--bg-elevated);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-size: 0.82rem;
+            font-weight: 500;
+            white-space: nowrap;
+            color: var(--text-secondary);
+        }
+        .match-job-card:hover { border-color: var(--accent-cyan); color: #fff; }
+        .match-job-card.active {
+            border-color: var(--accent-cyan);
+            background: rgba(6,182,212,0.12);
+            color: #67e8f9;
+            font-weight: 600;
+        }
+        .match-viz-grid {
+            display: grid;
+            grid-template-columns: 1fr 220px 1fr;
+            gap: 0;
+            min-height: 420px;
+            position: relative;
+        }
+        .match-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+        }
+        .match-panel-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+        .match-skill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 14px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            margin: 3px 0;
+            cursor: default;
+            width: fit-content;
+        }
+        .match-skill-tag.required { background: rgba(244,63,94,0.15); color: #fda4af; border: 1px solid rgba(244,63,94,0.25); }
+        .match-skill-tag.preferred { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.25); }
+        .match-skill-tag.resume { background: rgba(16,185,129,0.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.2); }
+        .match-skill-tag.missing-resume { background: rgba(107,114,128,0.12); color: #6b7280; border: 1px solid rgba(107,114,128,0.2); text-decoration: line-through; opacity: 0.6; }
+        .match-center-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 24px;
+            position: relative;
+        }
+        .match-score-circle-wrap {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            margin-bottom: 10px;
+        }
+        .match-score-circle-wrap svg { position: absolute; top: 0; left: 0; }
+        .match-score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .match-score-pct {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #67e8f9;
+            font-family: var(--font-mono);
+            line-height: 1;
+        }
+        .match-score-label { font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+        .match-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin: 12px 0;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            width: 100%;
+            padding: 0 12px;
+        }
+        .match-legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-line { width: 22px; height: 2px; border-radius: 2px; }
+        .legend-line.green { background: #10b981; }
+        .legend-line.amber { background: #f59e0b; }
+        .legend-line.red { background: #f43f5e; border-top: 2px dashed #f43f5e; background: transparent; }
+        .match-reasons {
+            margin-top: 10px;
+            padding: 12px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .match-reasons-title {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .match-reason-item { display: flex; gap: 6px; margin-bottom: 4px; }
+        .match-reason-icon { color: #06b6d4; flex-shrink: 0; }
+        #match-svg-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: visible;
+        }
+        .job-desc-text {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+        }
+        @media (max-width: 900px) {
+            .match-viz-grid { grid-template-columns: 1fr; }
+            .match-center-panel { padding: 16px 0; }
+            #match-svg-overlay { display: none; }
+        }
+
+    </style>
+</head>
+
+<body>
+<canvas id="particle-canvas"></canvas>
+<div class="app-container">
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-brand">
+            <div class="header-logo">🔍</div>
+            <div>
+                <div class="header-title">求职市场情报 · 评估报告</div>
+                <div class="header-subtitle">FractFlow Agent 框架 — 智能评估系统</div>
+            </div>
+        </div>
+        <div class="header-meta">
+            <div class="header-badge"><span class="status-dot"></span> 系统在线</div>
+            <div class="header-badge">📋 测试用例: <strong>15</strong></div>
+            <span class="header-date">📅 2026-05-10</span>
+        </div>
+    </header>
+
+    <!-- TAB NAVIGATION -->
+    <nav class="tab-nav" role="tablist">
+        <button class="tab-btn tab-overview active" data-tab="overview" role="tab">
+            <span class="tab-icon">📊</span> 总览
+        </button>
+        <button class="tab-btn tab-f1" data-tab="f1" role="tab">
+            <span class="tab-icon">🔎</span> F1 · 需求热度查询
+        </button>
+        <button class="tab-btn tab-f2" data-tab="f2" role="tab">
+            <span class="tab-icon">📄</span> F2 · 简历匹配推荐
+        </button>
+        <button class="tab-btn tab-f3" data-tab="f3" role="tab">
+            <span class="tab-icon">🎯</span> F3 · 技能要求分析
+        </button>
+    </nav>
+
+    <!-- ═══ TAB: OVERVIEW ═══ -->
+    <section class="tab-content active" id="tab-overview" role="tabpanel">
+        <div class="score-cards-row">
+            <div class="score-card card-overall">
+                <div class="score-card-label">🏆 综合评分</div>
+                <div class="score-card-value" data-target="4.1">0.0</div>
+                <div class="score-card-sub">加权平均（F1/F2/F3 各占 1/3）</div>
+                <div class="score-card-trend trend-up">▲ +0.2 较上轮</div>
+            </div>
+            <div class="score-card card-f1">
+                <div class="score-card-label">🔎 功能 F1</div>
+                <div class="score-card-value" data-target="4.3">0.0</div>
+                <div class="score-card-sub">需求热度查询</div>
+                <div class="score-card-trend trend-up">▲ +0.1</div>
+            </div>
+            <div class="score-card card-f2">
+                <div class="score-card-label">📄 功能 F2</div>
+                <div class="score-card-value" data-target="3.9">0.0</div>
+                <div class="score-card-sub">简历匹配推荐</div>
+                <div class="score-card-trend trend-down">▼ -0.1</div>
+            </div>
+            <div class="score-card card-f3">
+                <div class="score-card-label">🎯 功能 F3</div>
+                <div class="score-card-value" data-target="4.2">0.0</div>
+                <div class="score-card-sub">岗位技能分析</div>
+                <div class="score-card-trend trend-up">▲ +0.3</div>
+            </div>
+        </div>
+
+        <div class="sys-metrics-row">
+            <div class="sys-metric-card">
+                <div class="sys-metric-icon icon-latency">⏱</div>
+                <div>
+                    <div class="sys-metric-value">2.8<span style="font-size:0.7rem;color:var(--text-muted)">s</span></div>
+                    <div class="sys-metric-label">平均端到端延迟</div>
+                </div>
+            </div>
+            <div class="sys-metric-card">
+                <div class="sys-metric-icon icon-success">✅</div>
+                <div>
+                    <div class="sys-metric-value">96.7<span style="font-size:0.7rem;color:var(--text-muted)">%</span></div>
+                    <div class="sys-metric-label">工具调用成功率</div>
+                </div>
+            </div>
+            <div class="sys-metric-card">
+                <div class="sys-metric-icon icon-overall">⭐</div>
+                <div>
+                    <div class="sys-metric-value">4.1<span style="font-size:0.7rem;color:var(--text-muted)">/5</span></div>
+                    <div class="sys-metric-label">综合评分</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-panel">
+                <div class="chart-panel-title">🎯 多维雷达图 — 三功能综合对比</div>
+                <div class="chart-panel-desc">展示 F1/F2/F3 在内容质量、结构完整性、准确性、响应效率、覆盖多样性五个维度上的得分分布。</div>
+                <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+            </div>
+            <div class="chart-panel">
+                <div class="chart-panel-title">⏱ 端到端延迟对比（秒）</div>
+                <div class="chart-panel-desc">各功能从用户提问到输出完整结果的平均耗时，反映 Agent 工具链调度效率。</div>
+                <div class="chart-wrap short"><canvas id="latencyChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="table-panel">
+            <div class="table-panel-title">📋 近期测试用例结果</div>
+            <div style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>查询 / 输入</th>
+                            <th>功能</th>
+                            <th>得分</th>
+                            <th>LLM 评语</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>"北京 数据分析岗 近3个月热度排名"</td><td><span class="badge-func badge-f1">F1</span></td><td><span class="score-pill score-high">4.5</span></td><td>覆盖全面，区域筛选精准，数据可信度高</td></tr>
+                        <tr><td>2</td><td>上传简历（3年Python经验）→ 推荐岗位</td><td><span class="badge-func badge-f2">F2</span></td><td><span class="score-pill score-mid">3.8</span></td><td>匹配度良好，但缺少对边缘技能的推荐多样性</td></tr>
+                        <tr><td>3</td><td>"机器学习工程师 所需技能分析"</td><td><span class="badge-func badge-f3">F3</span></td><td><span class="score-pill score-high">4.2</span></td><td>技能覆盖完整，required/preferred 区分合理</td></tr>
+                        <tr><td>4</td><td>"上海 金融行业 产品经理热度"</td><td><span class="badge-func badge-f1">F1</span></td><td><span class="score-pill score-high">4.6</span></td><td>行业+地区双重筛选响应正确，分析深入</td></tr>
+                        <tr><td>5</td><td>上传简历（应届生）→ 推荐</td><td><span class="badge-func badge-f2">F2</span></td><td><span class="score-pill score-mid">3.6</span></td><td>技能差距识别准确，但岗位多样性不足</td></tr>
+                        <tr><td>6</td><td>"前端开发 2026年技能需求"</td><td><span class="badge-func badge-f3">F3</span></td><td><span class="score-pill score-high">4.4</span></td><td>提取全面，加分技能趋势分析到位</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ TAB: F1 ═══ -->
+    <section class="tab-content" id="tab-f1" role="tabpanel">
+        <!-- Intro Card -->
+        <div class="section-intro-card f1-intro">
+            <div class="intro-icon">🔎</div>
+            <div>
+                <div class="intro-title">功能 F1 · 市场需求热度查询</div>
+                <div class="intro-desc">
+                    本功能对接市场招聘数据，支持按<strong>地区、时间区间、行业</strong>三个维度灵活筛选，自动输出岗位需求排行榜与核心技能词频统计。
+                    帮助求职者快速掌握当前就业市场的供需格局，识别高热度岗位与趋势技能。
+                </div>
+                <div class="intro-tags">
+                    <span class="intro-tag">多维度筛选</span>
+                    <span class="intro-tag">岗位热度排名</span>
+                    <span class="intro-tag">技能词频统计</span>
+                    <span class="intro-tag">趋势分析</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evaluation Principles -->
+        <div class="eval-principles-card">
+            <div class="eval-principles-title">📐 F1 评估原则说明</div>
+            <div class="eval-principles-grid">
+                <div class="principle-box">
+                    <div class="principle-num">原则 ①</div>
+                    <div class="principle-heading">分数从何而来？</div>
+                    <div class="principle-desc">
+                        每条测试用例由 <strong>LLM Judge（GPT-4o）</strong> 独立打分。评委依据三个评估维度为每个 case 打出 1~5 的整数分，最终取三维度算术平均作为该 case 的 F1 得分。
+                        <br><br>
+                        报告中的汇总分为所有测试用例（共 5 条 F1 case）得分的<strong>算术平均值</strong>，保留一位小数展示。
+                    </div>
+                </div>
+                <div class="principle-box">
+                    <div class="principle-num">原则 ②</div>
+                    <div class="principle-heading">三个评估维度及权重</div>
+                    <div class="metric-row">
+                        <div class="metric-top">
+                            <span class="metric-label">结构完整性</span>
+                            <span class="metric-weight">权重 33%</span>
+                        </div>
+                        <div class="metric-detail">输出是否包含岗位排名列表、技能词频、时间区间、地区等所有必要字段</div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-top">
+                            <span class="metric-label">过滤遵从度</span>
+                            <span class="metric-weight">权重 33%</span>
+                        </div>
+                        <div class="metric-detail">输出数据是否严格按照用户指定的地区/行业/时间三个维度过滤，无跑题或遗漏</div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-top">
+                            <span class="metric-label">内容质量</span>
+                            <span class="metric-weight">权重 34%</span>
+                        </div>
+                        <div class="metric-detail">信息深度、可读性与实用价值的综合评估，含回答逻辑性与 Prompt 相关性</div>
+                    </div>
+                </div>
+                <div class="principle-box">
+                    <div class="principle-num">原则 ③</div>
+                    <div class="principle-heading">得分公式与标准</div>
+                    <div class="principle-formula">
+                        F1 得分 =<br>
+                        (结构完整性 + 过滤遵从度 + 内容质量) ÷ 3
+                    </div>
+                    <div class="principle-scale">评分等级参考：</div>
+                    <div class="scale-row">
+                        <div class="scale-item"><div class="scale-dot" style="background:#f43f5e"></div><span>1分 极差</span></div>
+                        <div class="scale-item"><div class="scale-dot" style="background:#f59e0b"></div><span>3分 及格</span></div>
+                        <div class="scale-item"><div class="scale-dot" style="background:#3b82f6"></div><span>4分 良好</span></div>
+                        <div class="scale-item"><div class="scale-dot" style="background:#10b981"></div><span>5分 优秀</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Row -->
+        <div class="filter-row" id="f1-filter-row">
+            <span class="filter-label">📍 地区:</span>
+            <span class="filter-chip active" data-group="location" data-value="全部">全部</span>
+            <span class="filter-chip" data-group="location" data-value="北京">北京</span>
+            <span class="filter-chip" data-group="location" data-value="上海">上海</span>
+            <span class="filter-chip" data-group="location" data-value="深圳">深圳</span>
+            <span class="filter-chip" data-group="location" data-value="杭州">杭州</span>
+            <span class="filter-label" style="margin-left:12px;">📅 时间:</span>
+            <span class="filter-chip active" data-group="time" data-value="近3个月">近3个月</span>
+            <span class="filter-chip" data-group="time" data-value="近6个月">近6个月</span>
+            <span class="filter-chip" data-group="time" data-value="近1年">近1年</span>
+            <span class="filter-label" style="margin-left:12px;">🏭 行业:</span>
+            <span class="filter-chip active" data-group="industry" data-value="全部">全部</span>
+            <span class="filter-chip" data-group="industry" data-value="互联网">互联网</span>
+            <span class="filter-chip" data-group="industry" data-value="金融">金融</span>
+            <span class="filter-chip" data-group="industry" data-value="医疗">医疗</span>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-panel">
+                <div class="chart-panel-title">📊 F1 各评估指标得分</div>
+                <div class="chart-panel-desc">基于当前筛选条件，展示结构完整性、过滤遵从度、内容质量三个维度的平均得分（满分5分）。</div>
+                <div class="chart-wrap short"><canvas id="f1BarChart"></canvas></div>
+                <div class="chart-legend-row">
+                    <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.7)"></div><span>得分区间 2~5 分（分越高越好）</span></div>
+                </div>
+            </div>
+            <div class="chart-panel">
+                <div class="chart-panel-title">📝 Agent 原始输出展示</div>
+                <div class="output-tabs-row">
+                    <button class="output-tab-btn active" data-output="structured">📊 结构化视图</button>
+                    <button class="output-tab-btn" data-output="raw">📄 原始 JSON</button>
+                </div>
+                <div class="output-view active" id="f1-structured-output"></div>
+                <div class="output-view" id="f1-raw-output">
+                    <div class="raw-output-block" id="f1-raw-block"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ TAB: F2 ═══ -->
+    <section class="tab-content" id="tab-f2" role="tabpanel">
+        <!-- Intro Card -->
+        <div class="section-intro-card f2-intro">
+            <div class="intro-icon">📄</div>
+            <div>
+                <div class="intro-title">功能 F2 · 简历解析与岗位匹配推荐</div>
+                <div class="intro-desc">
+                    本功能解析用户上传的简历，提取技能、经验、教育背景等关键信息，与招聘数据库中的岗位需求进行<strong>多维度语义匹配</strong>，
+                    输出最匹配的岗位推荐列表、技能差距分析及学习路径建议。
+                </div>
+                <div class="intro-tags">
+                    <span class="intro-tag">简历解析</span>
+                    <span class="intro-tag">语义匹配</span>
+                    <span class="intro-tag">技能差距分析</span>
+                    <span class="intro-tag">岗位推荐</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-panel">
+                <div class="chart-panel-title">📊 F2 各评估指标得分</div>
+                <div class="chart-panel-desc">角色匹配分、技能差距识别准确率、推荐多样性三项指标的平均得分（满分5分）。</div>
+                <div class="chart-wrap short"><canvas id="f2BarChart"></canvas></div>
+                <div class="chart-legend-row">
+                    <div class="legend-item"><div class="legend-dot" style="background:rgba(139,92,246,0.7)"></div><span>得分区间 2~5 分（分越高越好）</span></div>
+                </div>
+            </div>
+            <div class="chart-panel">
+                <div class="chart-panel-title">🔥 热力图 — 简历技能 × 岗位匹配矩阵</div>
+                <div class="chart-panel-desc">矩阵中每个单元格代表某项简历技能与某个目标岗位的匹配强度（0~100分）。</div>
+                <!-- Heatmap Legend -->
+                <div class="heatmap-legend-wrap">
+                    <span class="heatmap-legend-title">匹配强度：</span>
+                    <div style="display:flex;flex-direction:column;gap:4px;">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="heatmap-gradient-bar"></div>
+                            <div>
+                                <div class="heatmap-legend-labels"><span>低 (0)</span><span>高 (100)</span></div>
+                            </div>
+                        </div>
+                        <div class="heatmap-legend-meaning">
+                            <div class="heatmap-meaning-item"><div class="heatmap-meaning-swatch" style="background:rgb(20,30,60)"></div><span>0~39 低匹配：技能对该岗位相关性较弱</span></div>
+                            <div class="heatmap-meaning-item"><div class="heatmap-meaning-swatch" style="background:rgb(30,80,160)"></div><span>40~74 中匹配：有相关性但非核心要求</span></div>
+                            <div class="heatmap-meaning-item"><div class="heatmap-meaning-swatch" style="background:rgb(50,180,230)"></div><span>75~100 高匹配：核心技能且候选人掌握良好</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="heatmap-container" id="heatmap-container"></div>
+            </div>
+        </div>
+
+        <!-- Match Visualization -->
+        <div class="chart-panel" style="margin-top:0;">
+            <div class="chart-panel-title">💼 职位-简历能力匹配详情</div>
+            <div class="chart-panel-desc">选择一个推荐岗位，查看该岗位的详细描述与当前简历的对比分析，以及各能力维度的纵向匹配评分。</div>
+            <div class="match-selector-row" id="match-selector"></div>
+            <div class="match-detail-grid" id="match-detail-grid"></div>
+            <div class="match-cap-panel" id="match-cap-panel"></div>
+        </div>
+    </section>
+
+    <!-- ═══ TAB: F3 ═══ -->
+    <section class="tab-content" id="tab-f3" role="tabpanel">
+        <!-- Intro Card -->
+        <div class="section-intro-card f3-intro">
+            <div class="intro-icon">🎯</div>
+            <div>
+                <div class="intro-title">功能 F3 · 岗位技能要求深度分析</div>
+                <div class="intro-desc">
+                    本功能针对特定岗位，从海量招聘 JD 中提取并分类技能要求，区分<strong>核心必备技能（Required）</strong>与<strong>优先加分技能（Preferred）</strong>，
+                    统计各技能在市场招聘中的覆盖率，帮助求职者明确学习路径与能力提升方向。
+                </div>
+                <div class="intro-tags">
+                    <span class="intro-tag">JD 技能提取</span>
+                    <span class="intro-tag">Required vs Preferred 分类</span>
+                    <span class="intro-tag">市场覆盖率统计</span>
+                    <span class="intro-tag">学习路径建议</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-panel">
+                <div class="chart-panel-title">📊 F3 各评估指标得分</div>
+                <div class="chart-panel-desc">技能覆盖率、必备/加分技能分类准确度、内容质量三项指标的平均得分（满分5分）。</div>
+                <div class="chart-wrap short"><canvas id="f3BarChart"></canvas></div>
+                <div class="chart-legend-row">
+                    <div class="legend-item"><div class="legend-dot" style="background:rgba(16,185,129,0.7)"></div><span>得分区间 2~5 分（分越高越好）</span></div>
+                    <div class="legend-item"><div class="legend-dot" style="background:rgba(16,185,129,0.4)"></div><span>颜色深浅反映各维度得分高低</span></div>
+                </div>
+            </div>
+            <div class="chart-panel">
+                <div class="chart-panel-title">📈 技能市场覆盖率（机器学习工程师）</div>
+                <div class="chart-panel-desc">各技能在市场招聘 JD 中的出现频率。绿色为高覆盖必备技能，蓝色为核心技能，橙色为加分项，红色为低频技能。</div>
+                <div class="chart-wrap" style="height:340px;"><canvas id="f3HBarChart"></canvas></div>
+                <div class="chart-legend-row">
+                    <div class="legend-item"><div class="legend-bar" style="background:rgba(16,185,129,0.8)"></div><span>≥80% 高覆盖（必备）</span></div>
+                    <div class="legend-item"><div class="legend-bar" style="background:rgba(59,130,246,0.7)"></div><span>60~79% 核心技能</span></div>
+                    <div class="legend-item"><div class="legend-bar" style="background:rgba(245,158,11,0.65)"></div><span>30~59% 加分项</span></div>
+                    <div class="legend-item"><div class="legend-bar" style="background:rgba(244,63,94,0.55)"></div><span>&lt;30% 低频技能</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid" style="grid-template-columns:1fr;">
+            <div class="chart-panel">
+                <div class="chart-panel-title">📋 Required vs Preferred 技能分类表（目标岗位：机器学习工程师）</div>
+                <div class="chart-panel-desc">
+                    <strong>Required（必备）</strong>：出现在 ≥70% 招聘 JD 中，不满足则大概率被过滤。
+                    &nbsp;|&nbsp;
+                    <strong>Preferred（加分）</strong>：出现在 30~69% JD 中，具备可显著提升竞争力。
+                    &nbsp;覆盖率越高，市场认可度越强。
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="skill-table">
+                        <thead>
+                            <tr>
+                                <th>技能</th>
+                                <th>分类</th>
+                                <th>覆盖率</th>
+                                <th>市场热度</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Python</strong></td>
+                                <td><span class="tag-required">Required</span></td>
+                                <td>95%<div class="coverage-bar-bg"><div class="coverage-bar-fill" style="width:95%;background:var(--accent-emerald);"></div></div></td>
+                                <td>⭐⭐⭐⭐⭐</td>
+                                <td>核心编程语言，几乎所有 JD 均要求</td>
+                            </tr>
+                            <tr>
+                                <td><strong>机器学习框架（PyTorch/TF）</strong></td>
+                                <td><span class="tag-required">Required</span></td>
+                                <td>88%<div class="coverage-bar-bg"><div class="coverage-bar-fill" style="width:88%;background:var(--accent-emerald);"></div></div></td>
+                                <td>⭐⭐⭐⭐⭐</td>
+                                <td>模型训练与部署必备框架</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SQL</strong></td>
+                                <td><span class="tag-required">Required</span></td>
+                                <td>82%<div class="coverage-bar-bg"><div class="coverage-bar-fill" style="width:82%;background:var(--accent-blue);"></div></div></td>
+                                <td>⭐⭐⭐⭐</td>
+                                <td>数据提取与预处理的基础能力</td>
+                            </tr>
+                            <tr>
+                                <td><strong>统计学</strong></td>
+                                <td><span class="tag-required">Required</span></td>
+                                <td>76%<div class="coverage-bar-bg"><div class="coverage-bar-fill" style="width:76%;background:var(--accent-blue);"></div></div></td>
+                                <td>⭐⭐⭐⭐</td>
+                                <td>实验设计与 A/B 测试基础</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Docker / K8s</strong></td>
+                                <td><span class="tag-preferred">Preferred</span></td>
+                                <td>60%<div class="coverage-bar-bg"><div class="coverage-bar-fill" style="width:60%;background:var(--accent-amber);"></div></div></td>
+                                <td>⭐⭐⭐</td>
+                                <td>模型部署加分项，生产环境常用</td>
+                            </tr>
+                            <tr>
+                                <td><strong>MLOps</strong></td>
+                                <td><span class="tag-preferred">Preferred</span></td>
+                                <td>45%<div class="coverage-bar-bg"><div class="coverage-bar-fill" style="width:45%;background:var(--accent-amber);"></div></div></td>
+                                <td>⭐⭐⭐</td>
+                                <td>生产级 ML 系统管理，快速成长中</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Spark / 大数据</strong></td>
+                                <td><span class="tag-preferred">Preferred</span></td>
+                                <td>38%<div class="coverage-bar-bg"><div class="coverage-bar-fill" style="width:38%;background:var(--accent-rose);"></div></div></td>
+                                <td>⭐⭐</td>
+                                <td>大规模数据处理场景加分</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+(function () {
+    // ── Particle Background ──
+    const particleCanvas = document.getElementById('particle-canvas');
+    const pCtx = particleCanvas.getContext('2d');
+    let particles = [];
+    function resizeParticleCanvas() { particleCanvas.width = window.innerWidth; particleCanvas.height = window.innerHeight; }
+    resizeParticleCanvas();
+    window.addEventListener('resize', resizeParticleCanvas);
+    class Particle {
+        constructor() { this.reset(); }
+        reset() { this.x = Math.random() * particleCanvas.width; this.y = Math.random() * particleCanvas.height; this.radius = Math.random() * 1.6 + 0.4; this.vx = (Math.random() - 0.5) * 0.35; this.vy = (Math.random() - 0.5) * 0.35; this.alpha = Math.random() * 0.5 + 0.15; this.alphaSpeed = (Math.random() - 0.5) * 0.004; }
+        update() { this.x += this.vx; this.y += this.vy; this.alpha += this.alphaSpeed; if (this.alpha <= 0.08 || this.alpha >= 0.65) this.alphaSpeed *= -1; if (this.x < -20 || this.x > particleCanvas.width + 20 || this.y < -20 || this.y > particleCanvas.height + 20) this.reset(); }
+        draw(ctx) { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = `rgba(139,164,210,${this.alpha})`; ctx.fill(); }
+    }
+    for (let i = 0; i < 60; i++) particles.push(new Particle());
+    function animateParticles() { pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height); particles.forEach(p => { p.update(); p.draw(pCtx); }); requestAnimationFrame(animateParticles); }
+    animateParticles();
+
+    // ── Tab Switching ──
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const allChartInstances = {};
+    function switchTab(targetId) {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(tc => tc.classList.remove('active'));
+        const btn = document.querySelector(`[data-tab="${targetId}"]`);
+        const content = document.getElementById(`tab-${targetId}`);
+        if (btn) btn.classList.add('active');
+        if (content) content.classList.add('active');
+        setTimeout(() => { Object.values(allChartInstances).forEach(c => { if (c && c.canvas && c.canvas.offsetParent !== null) c.resize(); }); }, 150);
+    }
+    tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
+
+    // ── Score Animation ──
+    function animateScoreCards() {
+        document.querySelectorAll('.score-card-value[data-target]').forEach(card => {
+            const target = parseFloat(card.getAttribute('data-target'));
+            const start = performance.now();
+            function update(now) {
+                const p = Math.min((now - start) / 1200, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                card.textContent = (eased * target).toFixed(1);
+                if (p < 1) requestAnimationFrame(update); else card.textContent = target.toFixed(1);
+            }
+            requestAnimationFrame(update);
+        });
+    }
+    setTimeout(animateScoreCards, 300);
+
+    // ── Chart Defaults ──
+    Chart.defaults.color = '#a1aab8';
+    Chart.defaults.font.family = "'Inter','PingFang SC','Microsoft YaHei',sans-serif";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(24,34,48,0.95)';
+    Chart.defaults.plugins.tooltip.borderColor = 'rgba(255,255,255,0.15)';
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+
+    // ── Radar Chart ──
+    allChartInstances['radar'] = new Chart(document.getElementById('radarChart').getContext('2d'), {
+        type: 'radar',
+        data: {
+            labels: ['内容质量', '结构完整性', '准确性', '响应效率', '覆盖多样性'],
+            datasets: [
+                { label: 'F1 · 需求热度查询', data: [4.5, 4.6, 4.3, 3.8, 4.0], borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.12)', borderWidth: 2.2, pointRadius: 4, pointBackgroundColor: '#3b82f6', pointBorderColor: '#fff', pointBorderWidth: 1.5, pointHoverRadius: 7 },
+                { label: 'F2 · 简历匹配推荐', data: [4.0, 3.9, 3.7, 3.5, 3.3], borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.10)', borderWidth: 2.2, pointRadius: 4, pointBackgroundColor: '#8b5cf6', pointBorderColor: '#fff', pointBorderWidth: 1.5, pointHoverRadius: 7 },
+                { label: 'F3 · 技能要求分析', data: [4.4, 4.2, 4.3, 4.0, 4.1], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.10)', borderWidth: 2.2, pointRadius: 4, pointBackgroundColor: '#10b981', pointBorderColor: '#fff', pointBorderWidth: 1.5, pointHoverRadius: 7 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { r: { beginAtZero: false, min: 2, max: 5, ticks: { stepSize: 0.5, backdropColor: 'transparent', font: { size: 9 }, color: '#6b7280' }, grid: { color: 'rgba(255,255,255,0.06)' }, angleLines: { color: 'rgba(255,255,255,0.06)' }, pointLabels: { font: { size: 10, weight: '500' }, color: '#c9d1d9' } } },
+            plugins: { legend: { position: 'bottom', labels: { padding: 18, usePointStyle: true, pointStyleWidth: 8, font: { size: 10 } } } }
+        }
+    });
+
+    // ── Latency Chart ──
+    allChartInstances['latency'] = new Chart(document.getElementById('latencyChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['F1 · 需求热度查询', 'F2 · 简历匹配推荐', 'F3 · 技能要求分析'],
+            datasets: [{ label: '端到端延迟（秒）', data: [2.3, 4.1, 3.2], backgroundColor: ['rgba(59,130,246,0.7)', 'rgba(139,92,246,0.7)', 'rgba(16,185,129,0.7)'], borderColor: ['#3b82f6', '#8b5cf6', '#10b981'], borderWidth: 1.5, borderRadius: 8, borderSkipped: false }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, title: { display: true, text: '秒 (s)', font: { size: 10 }, color: '#6b7280' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { size: 9 } } }, x: { grid: { display: false }, ticks: { font: { size: 9 } } } },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // ── F1 Data ──
+    const f1FilterState = { location: '全部', time: '近3个月', industry: '全部' };
+
+    const f1LocationBase = {
+        '全部': { roles: [['数据分析师','↑ 12%',2840], ['AI工程师','↑ 28%',2190], ['产品经理','→ 稳定',1950], ['前端开发','↓ 5%',1720], ['算法工程师','↑ 8%',1580]], skills: [['Python',3420], ['SQL',2980], ['机器学习',2150]], scores: [4.6, 4.3, 4.1] },
+        '北京': { roles: [['AI工程师','↑ 32%',3100], ['算法工程师','↑ 18%',2800], ['数据分析师','↑ 10%',2500], ['后端工程师','→ 稳定',2200], ['产品经理','→ 稳定',1900]], skills: [['Python',3934], ['PyTorch',3210], ['深度学习',2870]], scores: [4.8, 4.5, 4.2] },
+        '上海': { roles: [['数据分析师','↑ 15%',2950], ['金融算法工程师','↑ 22%',2600], ['产品经理','→ 稳定',2400], ['AI工程师','↑ 25%',2100], ['前端开发','↓ 3%',1800]], skills: [['Python',3651], ['SQL',3287], ['Java',2540]], scores: [4.7, 4.4, 4.2] },
+        '深圳': { roles: [['前端开发','→ 稳定',2700], ['后端工程师','↑ 8%',2500], ['数据分析师','↑ 11%',2300], ['AI工程师','↑ 20%',2000], ['嵌入式工程师','↑ 15%',1700]], skills: [['Java',3100], ['Python',2850], ['C++',2420]], scores: [4.5, 4.2, 4.0] },
+        '杭州': { roles: [['电商产品经理','→ 稳定',2200], ['数据分析师','↑ 9%',2000], ['AI工程师','↑ 18%',1800], ['前端开发','↓ 4%',1600], ['运营',  '→ 稳定',1400]], skills: [['Python',2540], ['SQL',2210], ['Java',1980]], scores: [4.4, 4.1, 3.9] },
+    };
+    const f1IndustryOverride = {
+        '互联网': [['算法工程师','↑ 25%',null], ['AI工程师','↑ 30%',null], ['数据分析师','↑ 10%',null], ['前端开发','→ 稳定',null], ['后端工程师','→ 稳定',null]],
+        '金融':   [['量化研究员','↑ 35%',null], ['风控工程师','↑ 18%',null], ['数据分析师','↑ 12%',null], ['金融产品经理','→ 稳定',null], ['合规专员','↑ 8%',null]],
+        '医疗':   [['医疗AI工程师','↑ 45%',null], ['数据分析师','↑ 12%',null], ['生信工程师','↑ 28%',null], ['健康产品经理','↑ 15%',null], ['医学影像工程师','↑ 20%',null]],
+    };
+    const f1TimeMultiplier = { '近3个月': 1.0, '近6个月': 1.9, '近1年': 3.7 };
+
+    function getF1Data() {
+        const loc = f1FilterState.location;
+        const time = f1FilterState.time;
+        const industry = f1FilterState.industry;
+        const base = f1LocationBase[loc] || f1LocationBase['全部'];
+        const tm = f1TimeMultiplier[time] || 1.0;
+        let roles = base.roles;
+        if (industry !== '全部' && f1IndustryOverride[industry]) {
+            const override = f1IndustryOverride[industry];
+            roles = override.map((r, i) => [r[0], r[1], r[2] !== null ? r[2] : Math.round((base.roles[i] ? base.roles[i][2] : 1500) * tm)]);
+        }
+        roles = roles.map(r => [r[0], r[1], r[2] !== null ? Math.round(r[2] * tm) : Math.round(1500 * tm)]);
+        return { location: loc === '全部' ? '全国' : loc, time, industry: industry === '全部' ? '各行业' : industry, roles, skills: base.skills.map(s => [s[0], Math.round(s[1] * tm)]), scores: base.scores };
+    }
+
+    function renderF1Structured(data) {
+        const container = document.getElementById('f1-structured-output');
+        const trendClass = t => t.startsWith('↑') ? 'trend-up-badge' : t.startsWith('↓') ? 'trend-down-badge' : 'trend-flat-badge';
+        container.innerHTML = `
+        <div class="structured-section">
+            <div class="structured-section-header">当前查询条件</div>
+            <div class="query-params">
+                <span class="query-param">📍 地区: ${data.location}</span>
+                <span class="query-param">📅 时间: ${data.time}</span>
+                <span class="query-param">🏭 行业: ${data.industry}</span>
+            </div>
+        </div>
+        <div class="structured-section" style="margin-top:12px;">
+            <div class="structured-section-header">岗位需求排行榜 Top 5</div>
+            <div class="demand-rank-list">
+                ${data.roles.map((r, i) => `
+                <div class="demand-rank-item">
+                    <span class="rank-num">#${i+1}</span>
+                    <span class="rank-role">${r[0]}</span>
+                    <span class="rank-count">${r[2].toLocaleString()} 条</span>
+                    <span class="rank-trend ${trendClass(r[1])}">${r[1]}</span>
+                </div>`).join('')}
+            </div>
+        </div>
+        <div class="structured-section" style="margin-top:12px;">
+            <div class="structured-section-header">核心技能词频 Top 3</div>
+            <div class="skill-freq-row">
+                ${data.skills.map(s => `<div class="skill-freq-item"><span class="skill-freq-name">${s[0]}</span><span class="skill-freq-count">${s[1].toLocaleString()} 次</span></div>`).join('')}
+            </div>
+        </div>`;
+    }
+
+    function renderF1Raw(data) {
+        const block = document.getElementById('f1-raw-block');
+        const json = {
+            location: data.location,
+            time_range: data.time,
+            industry: data.industry,
+            role_demand_ranking: data.roles.map((r, i) => ({ rank: i+1, role: r[0], demand_count: r[2], trend: r[1] })),
+            skill_frequency: data.skills.map(s => ({ skill: s[0], count: s[1] }))
+        };
+        const str = JSON.stringify(json, null, 2);
+        block.innerHTML = str
+            .replace(/("[\w一-龥 ]+"):/g, '<span class="key">$1</span>:')
+            .replace(/: (".*?")/g, ': <span class="str">$1</span>')
+            .replace(/: (\d+)/g, ': <span class="num">$1</span>')
+            .replace(/[{}[\]]/g, '<span class="br">$&</span>');
+    }
+
+    function updateF1Display() {
+        const data = getF1Data();
+        renderF1Structured(data);
+        renderF1Raw(data);
+        const chart = allChartInstances['f1bar'];
+        if (chart) {
+            chart.data.datasets[0].data = data.scores;
+            chart.update('active');
+        }
+    }
+
+    // ── F1 Bar Chart ──
+    allChartInstances['f1bar'] = new Chart(document.getElementById('f1BarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['结构完整性', '过滤遵从度', '内容质量'],
+            datasets: [{ label: '得分（满分5）', data: [4.6, 4.3, 4.1], backgroundColor: ['rgba(59,130,246,0.75)', 'rgba(59,130,246,0.6)', 'rgba(59,130,246,0.45)'], borderColor: '#3b82f6', borderWidth: 1.5, borderRadius: 8, borderSkipped: false }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: false, min: 2, max: 5, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { size: 9 } } }, x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0 } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `得分: ${ctx.raw} / 5` } } }
+        }
+    });
+    updateF1Display();
+
+    // ── Filter Interaction ──
+    document.querySelectorAll('#f1-filter-row .filter-chip').forEach(chip => {
+        chip.addEventListener('click', function () {
+            const group = this.getAttribute('data-group');
+            const value = this.getAttribute('data-value');
+            document.querySelectorAll(`#f1-filter-row .filter-chip[data-group="${group}"]`).forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            f1FilterState[group] = value;
+            updateF1Display();
+        });
+    });
+
+    // ── Output Tab Buttons ──
+    document.querySelectorAll('.output-tab-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.output-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.output-view').forEach(v => v.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById(`f1-${this.getAttribute('data-output')}-output`).classList.add('active');
+        });
+    });
+
+    // ── F2 Bar Chart ──
+    allChartInstances['f2bar'] = new Chart(document.getElementById('f2BarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['角色匹配分', '技能差距识别', '推荐多样性'],
+            datasets: [{ label: '得分（满分5）', data: [4.1, 3.9, 3.5], backgroundColor: ['rgba(139,92,246,0.75)', 'rgba(139,92,246,0.6)', 'rgba(139,92,246,0.45)'], borderColor: '#8b5cf6', borderWidth: 1.5, borderRadius: 8, borderSkipped: false }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: false, min: 2, max: 5, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { size: 9 } } }, x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0 } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `得分: ${ctx.raw} / 5` } } }
+        }
+    });
+
+    // ── Heatmap ──
+    (function buildHeatmap() {
+        const container = document.getElementById('heatmap-container');
+        const skills = ['Python', 'SQL', 'ML', '统计', 'PyTorch', 'Spark', 'Docker', '沟通'];
+        const roles = ['数据分析师', 'ML工程师', '数据科学家', 'AI产品经理', 'BI工程师'];
+        const matrix = [
+            [92,65,78,55,70],[88,60,80,50,75],[40,90,85,35,30],
+            [55,70,88,45,50],[30,88,75,25,20],[20,45,55,15,60],
+            [15,55,40,20,25],[60,40,50,80,55],
+        ];
+        function getColor(v) {
+            const t = v / 100;
+            return `rgb(${Math.round(20+t*40)},${Math.round(30+t*150)},${Math.round(60+t*170)})`;
+        }
+        let html = `<div class="heatmap-grid" style="grid-template-columns:80px repeat(${roles.length},1fr);grid-template-rows:32px repeat(${skills.length},1fr);">`;
+        html += `<div class="heatmap-label" style="grid-column:1;grid-row:1;"></div>`;
+        roles.forEach((r, ci) => { html += `<div class="heatmap-label col-label" style="grid-column:${ci+2};grid-row:1;">${r}</div>`; });
+        skills.forEach((s, ri) => {
+            html += `<div class="heatmap-label row-label" style="grid-column:1;grid-row:${ri+2};">${s}</div>`;
+            matrix[ri].forEach((v, ci) => {
+                html += `<div class="heatmap-cell" style="grid-column:${ci+2};grid-row:${ri+2};background:${getColor(v)};" title="${s} × ${roles[ci]}: ${v}% 匹配">${v}</div>`;
+            });
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    })();
+
+    // ── Match Visualization Data ──
+    const matchData = [
+        {
+            jobTitle: '数据分析师', company: '字节跳动 · 北京', salary: '25~40k/月', totalMatch: 88,
+            jobDesc: '负责公司核心业务数据分析，构建自动化数据报表体系，参与用户增长与留存分析项目，产出业务洞察报告，为产品决策提供数据支撑。',
+            jobReqs: ['Python 3年+ / 熟练掌握数据处理', 'SQL 数据查询与多表关联', '统计学基础与数据建模经验', '数据可视化工具（Tableau / 自研平台）', '大数据工具经验优先（Spark/Hive）'],
+            resumeName: '张三', resumeEdu: '北京大学 · 计算机科学 · 硕士 2023届',
+            resumeExp: ['某头部互联网公司数据分析实习生（6个月）', '负责用户行为埋点数据清洗与 Python 分析', 'SQL 日常报表维护，搭建 BI 数据看板'],
+            resumeSkills: ['Python', 'SQL', '统计学', '机器学习', 'PyTorch', 'Pandas', 'NumPy'],
+            capabilities: [
+                { name: 'Python', score: 92, level: 'excellent' }, { name: 'SQL', score: 88, level: 'excellent' },
+                { name: '数据分析能力', score: 80, level: 'good' }, { name: '统计学基础', score: 72, level: 'good' },
+                { name: '数据可视化', score: 55, level: 'mid' }, { name: 'Spark/大数据', score: 30, level: 'low' },
+            ]
+        },
+        {
+            jobTitle: 'ML工程师', company: '阿里云 · 杭州', salary: '30~50k/月', totalMatch: 72,
+            jobDesc: '负责机器学习模型从研发到生产的全生命周期管理，包括特征工程、模型训练调优、在线推理服务部署与监控，参与 MLOps 基础设施建设。',
+            jobReqs: ['Python + PyTorch/TensorFlow 精通', '模型训练调优经验 2年+', '生产级模型部署（Docker/K8s）', 'ML 系统设计能力', 'MLOps/CI-CD 工具链经验优先'],
+            resumeName: '张三', resumeEdu: '北京大学 · 计算机科学 · 硕士 2023届',
+            resumeExp: ['参与推荐系统特征工程与 A/B 实验', 'PyTorch 模型原型开发与调参', '某头部互联网公司数据分析实习生（6个月）'],
+            resumeSkills: ['Python', 'PyTorch', '机器学习', 'SQL', '统计学'],
+            capabilities: [
+                { name: 'Python', score: 90, level: 'excellent' }, { name: 'PyTorch/深度学习', score: 78, level: 'good' },
+                { name: '模型训练调优', score: 65, level: 'mid' }, { name: 'ML 系统设计', score: 50, level: 'mid' },
+                { name: '模型部署（Docker）', score: 30, level: 'low' }, { name: 'MLOps 工具链', score: 20, level: 'low' },
+            ]
+        },
+        {
+            jobTitle: '数据科学家', company: '美团 · 北京', salary: '35~55k/月', totalMatch: 79,
+            jobDesc: '参与用户增长、商家运营核心业务的数据科学项目，利用统计方法与机器学习模型驱动业务决策，主导 A/B 实验设计与因果推断分析。',
+            jobReqs: ['统计学 / 概率论扎实', 'Python + R / Matlab 熟练', 'A/B 实验设计与分析', '机器学习建模经验 2年+', '因果推断方法（DID / IV / PSM）'],
+            resumeName: '张三', resumeEdu: '北京大学 · 计算机科学 · 硕士 2023届',
+            resumeExp: ['参与 A/B 实验数据分析项目', '使用 Python 完成用户留存预测建模', '统计课程实验：回归分析、贝叶斯推断'],
+            resumeSkills: ['Python', '统计学', '机器学习', 'SQL', 'PyTorch'],
+            capabilities: [
+                { name: '统计学基础', score: 85, level: 'excellent' }, { name: 'Python 数据分析', score: 88, level: 'excellent' },
+                { name: '机器学习建模', score: 76, level: 'good' }, { name: 'A/B 实验设计', score: 60, level: 'mid' },
+                { name: '因果推断方法', score: 35, level: 'low' }, { name: 'R / Matlab', score: 25, level: 'low' },
+            ]
+        },
+        {
+            jobTitle: 'AI产品经理', company: '腾讯 · 深圳', salary: '30~45k/月', totalMatch: 55,
+            jobDesc: '负责 AI 能力产品化落地，包括需求调研、PRD 撰写、跨部门协同，推动 NLP / CV 等 AI 模型在 C 端产品中的规模化应用与迭代。',
+            jobReqs: ['产品管理经验 2年+', 'AI/ML 技术理解能力', '优秀的需求分析与文档撰写', '跨团队协作与项目管理', 'C 端用户思维与数据驱动决策'],
+            resumeName: '张三', resumeEdu: '北京大学 · 计算机科学 · 硕士 2023届',
+            resumeExp: ['技术背景为主，无正式产品管理经验', '参与开源项目文档撰写与维护', '课程大作业：AI 助手产品原型设计'],
+            resumeSkills: ['Python', 'AI/ML 理解', '数据分析', '技术文档写作'],
+            capabilities: [
+                { name: 'AI 技术理解', score: 88, level: 'excellent' }, { name: '数据驱动决策', score: 72, level: 'good' },
+                { name: '需求分析能力', score: 45, level: 'mid' }, { name: '跨团队协作', score: 35, level: 'low' },
+                { name: '产品管理经验', score: 20, level: 'low' }, { name: 'C 端用户思维', score: 40, level: 'low' },
+            ]
+        },
+    ];
+
+    let currentMatchIdx = 0;
+
+    function getLevelInfo(level) {
+        const map = {
+            excellent: { cls: 'status-excellent', label: '✓ 优秀', fill: 'fill-excellent' },
+            good:      { cls: 'status-good',      label: '✓ 达标', fill: 'fill-good' },
+            mid:       { cls: 'status-mid',        label: '△ 待提升', fill: 'fill-mid' },
+            low:       { cls: 'status-low',        label: '✗ 欠缺', fill: 'fill-low' },
+        };
+        return map[level] || map['low'];
+    }
+
+    function getMatchColor(pct) {
+        if (pct >= 80) return '#10b981';
+        if (pct >= 65) return '#3b82f6';
+        if (pct >= 50) return '#f59e0b';
+        return '#f43f5e';
+    }
+
+    function renderMatchViz(idx) {
+        const d = matchData[idx];
+        // Selector
+        document.getElementById('match-selector').innerHTML = matchData.map((m, i) =>
+            `<button class="match-job-btn${i === idx ? ' active' : ''}" data-idx="${i}">💼 ${m.jobTitle}</button>`
+        ).join('');
+        document.querySelectorAll('.match-job-btn').forEach(btn => {
+            btn.addEventListener('click', () => { currentMatchIdx = parseInt(btn.getAttribute('data-idx')); renderMatchViz(currentMatchIdx); });
+        });
+        // Detail grid
+        document.getElementById('match-detail-grid').innerHTML = `
+        <div class="match-card">
+            <div class="match-card-header">🏢 目标岗位</div>
+            <div class="match-job-title-text">${d.jobTitle}</div>
+            <div class="match-job-company">${d.company}</div>
+            <div class="match-job-salary">💰 薪资参考：${d.salary}</div>
+            <div class="match-section-label">岗位职责</div>
+            <div class="match-desc-text">${d.jobDesc}</div>
+            <div class="match-section-label">任职要求</div>
+            <ul class="match-req-list">${d.jobReqs.map(r => `<li>${r}</li>`).join('')}</ul>
+        </div>
+        <div class="match-card">
+            <div class="match-card-header">📄 当前简历</div>
+            <div class="match-resume-name">${d.resumeName}</div>
+            <div class="match-resume-edu">🎓 ${d.resumeEdu}</div>
+            <div class="match-section-label" style="color:var(--accent-purple);">工作 / 实习经历</div>
+            <ul class="match-exp-list">${d.resumeExp.map(e => `<li>${e}</li>`).join('')}</ul>
+            <div class="match-section-label" style="color:var(--accent-purple);">技能清单</div>
+            <div class="match-skills-tags">${d.resumeSkills.map(s => `<span class="match-skill-tag">${s}</span>`).join('')}</div>
+        </div>`;
+        // Capability panel
+        document.getElementById('match-cap-panel').innerHTML = `
+        <div class="match-cap-panel-header">
+            <span class="match-cap-panel-title">能力维度匹配分析</span>
+            <span class="match-overall-badge" style="color:${getMatchColor(d.totalMatch)}">综合匹配度 ${d.totalMatch}%</span>
+        </div>
+        ${d.capabilities.map(cap => {
+            const info = getLevelInfo(cap.level);
+            return `
+            <div class="match-cap-row">
+                <div class="match-cap-name">${cap.name}</div>
+                <div class="match-cap-bar-bg"><div class="match-cap-bar-fill ${info.fill}" style="width:${cap.score}%"></div></div>
+                <div class="match-cap-score">${cap.score}%</div>
+                <div class="match-cap-status ${info.cls}">${info.label}</div>
+            </div>`;
+        }).join('')}`;
+    }
+    renderMatchViz(0);
+
+    // ── F3 Bar Chart ──
+    allChartInstances['f3bar'] = new Chart(document.getElementById('f3BarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['技能覆盖率', 'Required/Preferred 区分', '内容质量'],
+            datasets: [{ label: '得分（满分5）', data: [4.5, 4.2, 4.0], backgroundColor: ['rgba(16,185,129,0.75)', 'rgba(16,185,129,0.6)', 'rgba(16,185,129,0.45)'], borderColor: '#10b981', borderWidth: 1.5, borderRadius: 8, borderSkipped: false }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: false, min: 2, max: 5, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { size: 9 } } }, x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0 } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `得分: ${ctx.raw} / 5` } } }
+        }
+    });
+
+    // ── F3 Horizontal Bar ──
+    allChartInstances['f3hbar'] = new Chart(document.getElementById('f3HBarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Python', 'PyTorch/TF', 'SQL', '统计学', 'Docker/K8s', 'MLOps', 'Spark', 'AWS/GCP'],
+            datasets: [{ label: '市场覆盖率', data: [95,88,82,76,60,45,38,30], backgroundColor: ['rgba(16,185,129,0.85)','rgba(16,185,129,0.8)','rgba(59,130,246,0.75)','rgba(59,130,246,0.65)','rgba(245,158,11,0.7)','rgba(245,158,11,0.6)','rgba(244,63,94,0.6)','rgba(244,63,94,0.5)'], borderColor: 'transparent', borderWidth: 0, borderRadius: 6, borderSkipped: false }]
+        },
+        options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            scales: { x: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { size: 9 }, callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { size: 10, weight: '500' } } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `覆盖率: ${ctx.raw}%` } } }
+        }
+    });
+
+    // ── Resize on window change ──
+    let rsTimeout;
+    window.addEventListener('resize', () => { clearTimeout(rsTimeout); rsTimeout = setTimeout(() => { Object.values(allChartInstances).forEach(c => { if (c && c.canvas && c.canvas.offsetParent !== null) c.resize(); }); }, 200); });
+    setTimeout(() => { Object.values(allChartInstances).forEach(c => { if (c && c.canvas && c.canvas.offsetParent !== null) c.resize(); }); }, 400);
+
+})();
+</script>
+</body>
+</html>

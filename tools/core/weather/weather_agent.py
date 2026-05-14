@@ -17,7 +17,7 @@ import sys
 
 # Add the project root directory to the Python path
 current_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.abspath(os.path.join(current_dir, '../..'))
+project_root = os.path.abspath(os.path.join(current_dir, '..', '..', '..'))
 sys.path.append(project_root)
 
 # Import the FractFlow ToolTemplate
@@ -81,7 +81,7 @@ class WeatherAgent(ToolTemplate):
         load_dotenv()
         return ConfigManager(
             provider='deepseek',
-            deepseek_model='deepseek-chat',
+            deepseek_model='deepseek-v4-flash',
             max_iterations=5,  # Weather queries usually resolve quickly
             custom_system_prompt=cls.SYSTEM_PROMPT,
             tool_calling_version='turbo'

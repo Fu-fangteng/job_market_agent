@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Market Intelligence Agent — 系统可视化 | FractFlow</title>
+  <style>
+    :root {
+      --bg-deep: #060b14;
+      --bg-primary: #0b1120;
+      --bg-card: #111827;
+      --bg-card-hover: #1a2332;
+      --bg-elevated: #182230;
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-medium: rgba(255,255,255,0.10);
+      --border-active: rgba(255,255,255,0.18);
+      --text-primary: #e8ecf2;
+      --text-secondary: #a1aab8;
+      --text-muted: #6b7280;
+      --accent-blue: #3b82f6;
+      --accent-blue-glow: rgba(59,130,246,0.35);
+      --accent-purple: #8b5cf6;
+      --accent-purple-glow: rgba(139,92,246,0.35);
+      --accent-emerald: #10b981;
+      --accent-emerald-glow: rgba(16,185,129,0.35);
+      --accent-amber: #f59e0b;
+      --accent-amber-glow: rgba(245,158,11,0.35);
+      --accent-rose: #f43f5e;
+      --accent-cyan: #06b6d4;
+      --accent-cyan-glow: rgba(6,182,212,0.35);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 1px 2px rgba(0,0,0,0.4),0 4px 16px rgba(0,0,0,0.25);
+      --shadow-elevated: 0 2px 4px rgba(0,0,0,0.5),0 8px 32px rgba(0,0,0,0.35);
+      --transition-fast: 0.2s cubic-bezier(0.4,0,0.2,1);
+      --transition-smooth: 0.35s cubic-bezier(0.4,0,0.2,1);
+      --font-mono: 'SF Mono','Cascadia Code','JetBrains Mono','Fira Code','Consolas','Monaco',monospace;
+      --font-sans: 'Inter','SF Pro Display','PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,-apple-system,sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;font-size:15px;}
+    body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-primary);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+    #particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.45;}
+    .app-container{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:24px 28px 60px;}
+
+    /* Header */
+    .header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:20px 28px;margin-bottom:24px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);backdrop-filter:blur(18px);box-shadow:var(--shadow-card);position:relative;overflow:hidden;}
+    .header::before{content:'';position:absolute;top:-60%;left:-20%;width:60%;height:220%;background:radial-gradient(ellipse,rgba(59,130,246,0.06) 0%,transparent 70%);pointer-events:none;}
+    .header-brand{display:flex;align-items:center;gap:14px;z-index:1;}
+    .header-logo{width:44px;height:44px;border-radius:var(--radius-sm);background:linear-gradient(135deg,#1e3a5f 0%,#3b82f6 50%,#8b5cf6 100%);display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 0 24px rgba(59,130,246,0.3);flex-shrink:0;}
+    .header-title{font-size:1.35rem;font-weight:700;letter-spacing:-0.01em;color:var(--text-primary);line-height:1.2;}
+    .header-subtitle{font-size:0.8rem;color:var(--text-secondary);font-weight:400;letter-spacing:0.02em;}
+    .header-meta{display:flex;align-items:center;gap:20px;flex-wrap:wrap;z-index:1;}
+    .header-badge{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:24px;font-size:0.8rem;font-weight:500;border:1px solid var(--border-medium);background:var(--bg-elevated);white-space:nowrap;}
+    .status-dot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 10px rgba(16,185,129,0.7);animation:status-pulse 2.5s ease-in-out infinite;}
+    @keyframes status-pulse{0%,100%{box-shadow:0 0 8px rgba(16,185,129,0.6);}50%{box-shadow:0 0 20px rgba(16,185,129,1);}}
+    .header-date{color:var(--text-muted);font-size:0.78rem;font-family:var(--font-mono);}
+
+    /* Tab Nav */
+    .tab-nav{display:flex;gap:6px;margin-bottom:22px;background:var(--bg-card);border-radius:var(--radius-md);padding:5px;border:1px solid var(--border-subtle);flex-wrap:wrap;box-shadow:var(--shadow-card);position:sticky;top:16px;z-index:10;backdrop-filter:blur(14px);}
+    .tab-btn{flex:1;min-width:90px;padding:11px 14px;border:none;background:transparent;color:var(--text-secondary);border-radius:10px;cursor:pointer;font-size:0.85rem;font-weight:500;transition:var(--transition-smooth);font-family:var(--font-sans);white-space:nowrap;position:relative;letter-spacing:0.01em;}
+    .tab-btn:hover{color:var(--text-primary);background:rgba(255,255,255,0.03);}
+    .tab-btn.active{background:var(--bg-elevated);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.3);border:1px solid var(--border-active);}
+    .tab-btn.active::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:20px;height:3px;border-radius:3px;}
+    .tab-btn.tab-overview.active::after{background:var(--accent-amber);}
+    .tab-btn.tab-search.active::after{background:var(--accent-blue);}
+    .tab-btn.tab-extract.active::after{background:var(--accent-purple);}
+    .tab-btn.tab-trend.active::after{background:var(--accent-emerald);}
+    .tab-btn.tab-match.active::after{background:var(--accent-cyan);}
+    .tab-icon{margin-right:5px;font-size:0.9rem;}
+    .tab-content{display:none;animation:fadeSlideIn 0.4s ease;}
+    .tab-content.active{display:block;}
+    @keyframes fadeSlideIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+    /* Cards */
+    .card{background:var(--bg-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:18px;box-shadow:var(--shadow-card);}
+    .card-title{font-size:0.9rem;font-weight:700;color:var(--text-primary);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+    .section-intro-card{display:flex;align-items:flex-start;gap:16px;background:var(--bg-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:18px;position:relative;overflow:hidden;}
+    .section-intro-card.search-intro{border-left:4px solid var(--accent-blue);}
+    .section-intro-card.extract-intro{border-left:4px solid var(--accent-purple);}
+    .section-intro-card.trend-intro{border-left:4px solid var(--accent-emerald);}
+    .section-intro-card.match-intro{border-left:4px solid var(--accent-cyan);}
+    .section-intro-card.overview-intro{border-left:4px solid var(--accent-amber);}
+    .intro-icon{font-size:2rem;flex-shrink:0;margin-top:2px;}
+    .intro-title{font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;}
+    .intro-desc{font-size:0.8rem;color:var(--text-secondary);line-height:1.65;}
+    .intro-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+    .intro-tag{padding:3px 10px;border-radius:12px;font-size:0.68rem;font-weight:600;background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border-subtle);}
+
+    /* Two-col grid */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+    @media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+    .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px;}
+    @media(max-width:900px){.three-col{grid-template-columns:1fr;}}
+
+    /* IO blocks */
+    .io-block{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px 16px;}
+    .io-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+    .io-label.input-label{color:var(--accent-blue);}
+    .io-label.output-label{color:var(--accent-emerald);}
+    .io-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--border-subtle);font-size:0.78rem;color:var(--text-secondary);}
+    .io-item:last-child{border-bottom:none;padding-bottom:0;}
+    .io-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+    .io-dot.in{background:var(--accent-blue);}
+    .io-dot.out{background:var(--accent-emerald);}
+
+    /* Skill pipeline */
+    .pipeline{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:14px 0;}
+    .pipe-node{background:var(--bg-elevated);border:1px solid var(--border-medium);border-radius:var(--radius-sm);padding:8px 14px;font-size:0.76rem;font-weight:600;white-space:nowrap;position:relative;}
+    .pipe-arrow{color:var(--text-muted);font-size:1rem;padding:0 4px;flex-shrink:0;}
+    .pipe-node.blue{border-color:rgba(59,130,246,0.4);color:var(--accent-blue);}
+    .pipe-node.purple{border-color:rgba(139,92,246,0.4);color:var(--accent-purple);}
+    .pipe-node.emerald{border-color:rgba(16,185,129,0.4);color:var(--accent-emerald);}
+    .pipe-node.cyan{border-color:rgba(6,182,212,0.4);color:var(--accent-cyan);}
+    .pipe-node.amber{border-color:rgba(245,158,11,0.4);color:var(--accent-amber);}
+
+    /* Tag chips */
+    .tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.68rem;font-weight:600;margin:2px;}
+    .tag.blue{background:rgba(59,130,246,0.12);color:var(--accent-blue);border:1px solid rgba(59,130,246,0.2);}
+    .tag.purple{background:rgba(139,92,246,0.12);color:var(--accent-purple);border:1px solid rgba(139,92,246,0.2);}
+    .tag.emerald{background:rgba(16,185,129,0.12);color:var(--accent-emerald);border:1px solid rgba(16,185,129,0.2);}
+    .tag.cyan{background:rgba(6,182,212,0.12);color:var(--accent-cyan);border:1px solid rgba(6,182,212,0.2);}
+    .tag.amber{background:rgba(245,158,11,0.12);color:var(--accent-amber);border:1px solid rgba(245,158,11,0.2);}
+    .tag.rose{background:rgba(244,63,94,0.12);color:var(--accent-rose);border:1px solid rgba(244,63,94,0.2);}
+    .tag.muted{background:rgba(255,255,255,0.05);color:var(--text-muted);border:1px solid var(--border-subtle);}
+
+    /* ======== OVERVIEW PATHWAY SVG ======== */
+    .pathway-container{background:var(--bg-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:24px;margin-bottom:18px;overflow:auto;}
+    #pathway-svg{width:100%;min-width:860px;height:520px;}
+
+    /* Node styles in SVG */
+    .sv-agent-box{fill:#182230;stroke:#3b82f6;stroke-width:1.5;rx:12;ry:12;}
+    .sv-skill-box-blue{fill:#182230;stroke:#3b82f6;stroke-width:1;rx:8;ry:8;}
+    .sv-skill-box-purple{fill:#182230;stroke:#8b5cf6;stroke-width:1;rx:8;ry:8;}
+    .sv-skill-box-emerald{fill:#182230;stroke:#10b981;stroke-width:1;rx:8;ry:8;}
+    .sv-skill-box-cyan{fill:#182230;stroke:#06b6d4;stroke-width:1;rx:8;ry:8;}
+    .sv-user-box{fill:#111827;stroke:#f59e0b;stroke-width:1.5;rx:22;ry:22;}
+
+    /* ======== MATCH TREE ======== */
+    .match-tree-container{background:var(--bg-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:24px;margin-bottom:18px;overflow:auto;}
+    #match-svg{width:100%;min-width:980px;height:680px;}
+
+    /* Score bar */
+    .score-bar-wrap{margin:12px 0 6px;}
+    .score-bar-label{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-secondary);margin-bottom:4px;}
+    .score-bar-bg{height:6px;border-radius:3px;background:rgba(255,255,255,0.06);}
+    .score-bar-fill{height:6px;border-radius:3px;transition:width 1s ease;}
+
+    /* Func card grid */
+    .func-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+    @media(max-width:900px){.func-grid{grid-template-columns:1fr;}}
+    .func-card{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px 16px;position:relative;overflow:hidden;}
+    .func-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+    .func-card.f1::before{background:linear-gradient(90deg,var(--accent-blue),var(--accent-purple));}
+    .func-card.f2::before{background:linear-gradient(90deg,var(--accent-cyan),var(--accent-emerald));}
+    .func-card.f3::before{background:linear-gradient(90deg,var(--accent-purple),var(--accent-cyan));}
+    .func-num{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-blue);margin-bottom:6px;}
+    .func-title{font-size:0.88rem;font-weight:700;color:var(--text-primary);margin-bottom:8px;}
+    .func-desc{font-size:0.75rem;color:var(--text-secondary);line-height:1.6;}
+
+    /* Step list */
+    .step-list{list-style:none;padding:0;}
+    .step-list li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle);font-size:0.78rem;color:var(--text-secondary);}
+    .step-list li:last-child{border-bottom:none;}
+    .step-num{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;flex-shrink:0;margin-top:1px;}
+    .step-num.blue{background:rgba(59,130,246,0.15);color:var(--accent-blue);}
+    .step-num.purple{background:rgba(139,92,246,0.15);color:var(--accent-purple);}
+    .step-num.emerald{background:rgba(16,185,129,0.15);color:var(--accent-emerald);}
+    .step-num.cyan{background:rgba(6,182,212,0.15);color:var(--accent-cyan);}
+
+    /* Constraint box */
+    .constraint-box{background:rgba(244,63,94,0.06);border:1px solid rgba(244,63,94,0.15);border-radius:var(--radius-sm);padding:10px 14px;font-size:0.75rem;color:#fca5a5;margin-top:12px;line-height:1.7;}
+    .constraint-box strong{color:var(--accent-rose);}
+
+    /* Output sections preview */
+    .output-preview{background:var(--bg-deep);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:12px 14px;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);line-height:1.8;margin-top:10px;}
+    .output-preview .key{color:var(--accent-cyan);}
+    .output-preview .val{color:var(--text-primary);}
+
+    /* Animated line for overview */
+    @keyframes dash-flow{to{stroke-dashoffset:-20;}}
+    .flow-line{stroke-dasharray:6 4;animation:dash-flow 1.2s linear infinite;}
+
+    /* Footer */
+    .footer{margin-top:48px;padding:28px 32px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);text-align:center;position:relative;overflow:hidden;}
+    .footer::before{content:'';position:absolute;bottom:-40%;right:-10%;width:40%;height:160%;background:radial-gradient(ellipse,rgba(139,92,246,0.05) 0%,transparent 70%);pointer-events:none;}
+    .footer-title{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:18px;}
+    .contributors{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:20px;}
+    .contributor-card{display:flex;align-items:center;gap:10px;background:var(--bg-elevated);border:1px solid var(--border-medium);border-radius:32px;padding:8px 18px 8px 10px;transition:var(--transition-smooth);}
+    .contributor-card:hover{border-color:var(--border-active);background:var(--bg-card-hover);}
+    .contributor-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;flex-shrink:0;}
+    .contributor-name{font-size:0.82rem;font-weight:600;color:var(--text-primary);}
+    .contributor-role{font-size:0.7rem;color:var(--text-muted);}
+    .footer-divider{width:40px;height:1px;background:var(--border-medium);margin:16px auto;}
+    .footer-meta{font-size:0.72rem;color:var(--text-muted);line-height:1.8;}
+    .footer-meta a{color:var(--accent-blue);text-decoration:none;}
+    .footer-meta a:hover{text-decoration:underline;}
+
+    /* Legend */
+    .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;}
+    .legend-item{display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text-secondary);}
+    .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+  </style>
+</head>
+<body>
+<canvas id="particle-canvas"></canvas>
+<div class="app-container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-logo">🧠</div>
+      <div>
+        <div class="header-title">Job Market Intelligence Agent</div>
+        <div class="header-subtitle">FractFlow 分形智能 · 求职市场情报系统可视化</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="header-badge"><div class="status-dot"></div>4 Skills Active</div>
+      <div class="header-badge">🔗 FractFlow v0.1</div>
+      <div class="header-date">2026-05-14</div>
+    </div>
+  </div>
+
+  <!-- Tab Nav -->
+  <div class="tab-nav">
+    <button class="tab-btn tab-overview active" onclick="switchTab('overview')"><span class="tab-icon">🗺️</span>架构总览</button>
+    <button class="tab-btn tab-search" onclick="switchTab('search')"><span class="tab-icon">🔍</span>岗位搜索</button>
+    <button class="tab-btn tab-extract" onclick="switchTab('extract')"><span class="tab-icon">🧩</span>技能提取</button>
+    <button class="tab-btn tab-trend" onclick="switchTab('trend')"><span class="tab-icon">📈</span>趋势分析</button>
+    <button class="tab-btn tab-match" onclick="switchTab('match')"><span class="tab-icon">🎯</span>简历匹配</button>
+  </div>
+
+  <!-- ==================== TAB: OVERVIEW ==================== -->
+  <div id="tab-overview" class="tab-content active">
+    <div class="section-intro-card overview-intro">
+      <div class="intro-icon">🗺️</div>
+      <div>
+        <div class="intro-title">系统架构 · 分形智能调用路径</div>
+        <div class="intro-desc">JobMarketIntelligenceAgent 作为顶层调度器，根据用户意图将请求路由至四个专职子技能 Agent。每条功能路径激活不同的技能组合，实现从原始搜索数据到结构化分析结论的完整流水线。</div>
+        <div class="intro-tags">
+          <span class="intro-tag">DeepSeek V4 Flash</span>
+          <span class="intro-tag">max_iter=25</span>
+          <span class="intro-tag">turbo 工具调用</span>
+          <span class="intro-tag">FractFlow ToolTemplate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three function cards -->
+    <div class="func-grid">
+      <div class="func-card f1">
+        <div class="func-num">FUNCTION 01</div>
+        <div class="func-title">🔥 市场热门岗位查询</div>
+        <div class="func-desc">用户询问当前需求量最大的岗位、招聘趋势、行业热度等问题时触发，串联完整三级管道。</div>
+        <div style="margin-top:10px;">
+          <div class="pipeline">
+            <span class="pipe-node blue">Search</span>
+            <span class="pipe-arrow">→</span>
+            <span class="pipe-node purple">Extract</span>
+            <span class="pipe-arrow">→</span>
+            <span class="pipe-node emerald">Trend</span>
+          </div>
+        </div>
+      </div>
+      <div class="func-card f2">
+        <div class="func-num">FUNCTION 02</div>
+        <div class="func-title">🎯 简历匹配推荐</div>
+        <div class="func-desc">用户提供简历或个人描述请求推荐时触发。默认跳过搜索，直接匹配；仅在需要具体在招岗位时才触发搜索。</div>
+        <div style="margin-top:10px;">
+          <div class="pipeline">
+            <span class="pipe-node cyan">Resume Match</span>
+            <span class="pipe-arrow">⟶</span>
+            <span class="pipe-node blue" style="opacity:0.5;font-size:0.7rem;">Search (可选)</span>
+          </div>
+        </div>
+      </div>
+      <div class="func-card f3">
+        <div class="func-num">FUNCTION 03</div>
+        <div class="func-title">📋 目标岗位技能分析</div>
+        <div class="func-desc">用户询问某岗位需要什么技能时触发。仅岗位名则直接画像；有 JD 文本则提取；明确要趋势才叠加分析。</div>
+        <div style="margin-top:10px;">
+          <div class="pipeline">
+            <span class="pipe-node purple">Role Profile</span>
+            <span class="pipe-arrow">or</span>
+            <span class="pipe-node blue">Search</span>
+            <span class="pipe-arrow">→</span>
+            <span class="pipe-node purple">Extract</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pathway SVG -->
+    <div class="pathway-container">
+      <div class="card-title" style="margin-bottom:16px;">⚡ 完整调用路径可视化</div>
+      <svg id="pathway-svg" viewBox="0 0 960 500" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#3b82f6"/>
+          </marker>
+          <marker id="arr-purple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/>
+          </marker>
+          <marker id="arr-emerald" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#10b981"/>
+          </marker>
+          <marker id="arr-cyan" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#06b6d4"/>
+          </marker>
+          <marker id="arr-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#f59e0b"/>
+          </marker>
+          <filter id="glow-blue"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="glow-amber"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+
+        <!-- User -->
+        <rect x="380" y="20" width="200" height="56" rx="28" fill="#111827" stroke="#f59e0b" stroke-width="1.5" filter="url(#glow-amber)"/>
+        <text x="480" y="44" text-anchor="middle" fill="#f59e0b" font-size="11" font-family="sans-serif" font-weight="700">👤 用户查询</text>
+        <text x="480" y="62" text-anchor="middle" fill="#a1aab8" font-size="9.5" font-family="sans-serif">自然语言 · 求职市场问题</text>
+
+        <!-- Arrow user -> agent -->
+        <line x1="480" y1="76" x2="480" y2="114" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)" class="flow-line"/>
+
+        <!-- Main Agent Box -->
+        <rect x="290" y="114" width="380" height="72" rx="12" fill="#182230" stroke="#3b82f6" stroke-width="2" filter="url(#glow-blue)"/>
+        <text x="480" y="140" text-anchor="middle" fill="#e8ecf2" font-size="12" font-family="sans-serif" font-weight="700">🧠 Job Market Intelligence Agent</text>
+        <text x="480" y="157" text-anchor="middle" fill="#a1aab8" font-size="9.5" font-family="sans-serif">调度器 · 路由 · 整合输出  |  DeepSeek V4 Flash  ·  max_iter=25</text>
+        <text x="480" y="174" text-anchor="middle" fill="#6b7280" font-size="9" font-family="sans-serif" font-family="monospace">FractFlow ToolTemplate · turbo 工具调用</text>
+
+        <!-- ---- Function 1 path (left) ---- -->
+        <!-- Agent -> Search -->
+        <path d="M360 186 Q220 210 190 250" stroke="#3b82f6" stroke-width="1.3" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="5 3" class="flow-line"/>
+        <!-- F1 label -->
+        <text x="230" y="215" fill="#3b82f6" font-size="9" font-family="sans-serif" font-weight="600">功能①热门岗位</text>
+
+        <!-- Search Node -->
+        <rect x="60" y="258" width="160" height="52" rx="8" fill="#182230" stroke="#3b82f6" stroke-width="1"/>
+        <text x="140" y="279" text-anchor="middle" fill="#3b82f6" font-size="10.5" font-family="sans-serif" font-weight="700">🔍 Job Market Search</text>
+        <text x="140" y="295" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">网络爬取招聘数据</text>
+        <text x="140" y="308" text-anchor="middle" fill="#6b7280" font-size="8" font-family="monospace">max_iter=12</text>
+
+        <!-- Search -> Extract -->
+        <path d="M220 284 Q310 284 300 330" stroke="#8b5cf6" stroke-width="1.2" fill="none" marker-end="url(#arr-purple)" stroke-dasharray="5 3" class="flow-line"/>
+
+        <!-- Extract Node -->
+        <rect x="200" y="338" width="170" height="52" rx="8" fill="#182230" stroke="#8b5cf6" stroke-width="1"/>
+        <text x="285" y="359" text-anchor="middle" fill="#8b5cf6" font-size="10.5" font-family="sans-serif" font-weight="700">🧩 Job Skill Extraction</text>
+        <text x="285" y="374" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">JD 结构化 · 技能归一化</text>
+        <text x="285" y="387" text-anchor="middle" fill="#6b7280" font-size="8" font-family="monospace">5 extraction functions</text>
+
+        <!-- Extract -> Trend -->
+        <path d="M285 390 Q285 420 340 432" stroke="#10b981" stroke-width="1.2" fill="none" marker-end="url(#arr-emerald)" stroke-dasharray="5 3" class="flow-line"/>
+
+        <!-- Trend Node -->
+        <rect x="340" y="420" width="160" height="52" rx="8" fill="#182230" stroke="#10b981" stroke-width="1"/>
+        <text x="420" y="441" text-anchor="middle" fill="#10b981" font-size="10.5" font-family="sans-serif" font-weight="700">📈 Market Trend Analysis</text>
+        <text x="420" y="456" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">纯 LLM 趋势推理</text>
+        <text x="420" y="469" text-anchor="middle" fill="#6b7280" font-size="8" font-family="monospace">无外部工具 · max_iter=10</text>
+
+        <!-- ---- Function 2 path (right) ---- -->
+        <!-- Agent -> Resume Match -->
+        <path d="M600 186 Q760 210 790 250" stroke="#06b6d4" stroke-width="1.3" fill="none" marker-end="url(#arr-cyan)" stroke-dasharray="5 3" class="flow-line"/>
+        <!-- F2 label -->
+        <text x="700" y="215" fill="#06b6d4" font-size="9" font-family="sans-serif" font-weight="600">功能②简历推荐</text>
+
+        <!-- Resume Match Node -->
+        <rect x="720" y="258" width="170" height="52" rx="8" fill="#182230" stroke="#06b6d4" stroke-width="1"/>
+        <text x="805" y="279" text-anchor="middle" fill="#06b6d4" font-size="10.5" font-family="sans-serif" font-weight="700">🎯 Resume Matching</text>
+        <text x="805" y="295" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">简历解析 · 岗位匹配</text>
+        <text x="805" y="308" text-anchor="middle" fill="#6b7280" font-size="8" font-family="monospace">match_score · skill_gap</text>
+
+        <!-- optional search dashed -->
+        <path d="M720 284 Q640 300 640 330" stroke="#3b82f6" stroke-width="1" fill="none" stroke-dasharray="3 4" opacity="0.5"/>
+        <text x="640" y="322" text-anchor="middle" fill="#3b82f6" font-size="8" font-family="sans-serif" opacity="0.7">可选: 搜索在招岗位</text>
+
+        <!-- ---- Function 3 path (center-right) ---- -->
+        <path d="M530 186 Q560 220 575 250" stroke="#8b5cf6" stroke-width="1.2" fill="none" marker-end="url(#arr-purple)" stroke-dasharray="4 3" class="flow-line"/>
+        <text x="570" y="230" fill="#8b5cf6" font-size="8.5" font-family="sans-serif" font-weight="600">功能③岗位技能</text>
+
+        <!-- Function 3 role profile -->
+        <rect x="520" y="258" width="160" height="52" rx="8" fill="#182230" stroke="#8b5cf6" stroke-width="1"/>
+        <text x="600" y="275" text-anchor="middle" fill="#8b5cf6" font-size="10" font-family="sans-serif" font-weight="700">📋 Role Skill Profile</text>
+        <text x="600" y="290" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">优先: 稳定岗位画像</text>
+        <text x="600" y="303" text-anchor="middle" fill="#6b7280" font-size="8" font-family="monospace">或走 Search→Extract</text>
+
+        <!-- WebSearch tool indicator -->
+        <rect x="70" y="380" width="120" height="36" rx="6" fill="#0b1120" stroke="#6b7280" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="130" y="397" text-anchor="middle" fill="#6b7280" font-size="9" font-family="sans-serif">🌐 WebSearch MCP</text>
+        <text x="130" y="410" text-anchor="middle" fill="#4b5563" font-size="8" font-family="monospace">DuckDuckGo / Google</text>
+        <line x1="130" y1="380" x2="140" y2="340" stroke="#6b7280" stroke-width="0.8" stroke-dasharray="2 2"/>
+
+        <!-- Output -->
+        <rect x="640" y="380" width="240" height="68" rx="10" fill="#111827" stroke="#f59e0b" stroke-width="1"/>
+        <text x="760" y="400" text-anchor="middle" fill="#f59e0b" font-size="10.5" font-family="sans-serif" font-weight="700">📤 结构化中文输出</text>
+        <text x="760" y="416" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">需求排名 / 推荐岗位 / 技能清单</text>
+        <text x="760" y="430" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">匹配分数 / 技能缺口 / 行动建议</text>
+        <text x="760" y="444" text-anchor="middle" fill="#6b7280" font-size="7.5" font-family="monospace">来源保留 · 禁止编造数据 · 面向学生用户</text>
+
+        <!-- Agent -> Output -->
+        <path d="M500 186 Q500 360 640 410" stroke="#f59e0b" stroke-width="1" fill="none" marker-end="url(#arr-amber)" stroke-dasharray="4 3" opacity="0.5"/>
+      </svg>
+
+      <!-- Legend -->
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div>Job Market Search</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;"></div>Job Skill Extraction</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div>Market Trend Analysis</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#06b6d4;"></div>Resume Matching</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6b7280;border:1px dashed #6b7280;"></div>外部 MCP 工具</div>
+        <div class="legend-item"><div class="legend-dot" style="background:transparent;border:1px dashed #6b7280;opacity:0.5;"></div>可选路径</div>
+      </div>
+    </div>
+
+    <!-- Agent summary stats -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">⚙️ Agent 配置</div>
+        <div class="io-block">
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">模型</strong><span style="color:var(--text-muted);margin-left:8px;">deepseek-v4-flash</span></span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">最大迭代</strong><span style="color:var(--text-muted);margin-left:8px;">25 轮</span></span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">工具调用</strong><span style="color:var(--text-muted);margin-left:8px;">turbo 模式</span></span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">运行模式</strong><span style="color:var(--text-muted);margin-left:8px;">MCP Server / Interactive / Query</span></span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">输出语言</strong><span style="color:var(--text-muted);margin-left:8px;">中文 · 结构化分节</span></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔗 子技能依赖</div>
+        <div class="io-block">
+          <div class="io-item"><span class="io-dot" style="background:#3b82f6;"></span><span><strong style="color:var(--accent-blue)">job_market_search_mcp.py</strong><span style="color:var(--text-muted);margin-left:6px;">网络招聘数据采集</span></span></div>
+          <div class="io-item"><span class="io-dot" style="background:#8b5cf6;"></span><span><strong style="color:var(--accent-purple)">job_skill_extraction_mcp.py</strong><span style="color:var(--text-muted);margin-left:6px;">JD 结构化提取</span></span></div>
+          <div class="io-item"><span class="io-dot" style="background:#10b981;"></span><span><strong style="color:var(--accent-emerald)">market_trend_analysis_mcp.py</strong><span style="color:var(--text-muted);margin-left:6px;">纯 LLM 趋势推理</span></span></div>
+          <div class="io-item"><span class="io-dot" style="background:#06b6d4;"></span><span><strong style="color:var(--accent-cyan)">resume_matching_mcp.py</strong><span style="color:var(--text-muted);margin-left:6px;">简历解析与岗位匹配</span></span></div>
+          <div class="io-item"><span class="io-dot" style="background:#6b7280;"></span><span><strong style="color:var(--text-muted)">websearch/src/server.py</strong><span style="color:var(--text-muted);margin-left:6px;">底层网络搜索 MCP</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: SEARCH ==================== -->
+  <div id="tab-search" class="tab-content">
+    <div class="section-intro-card search-intro">
+      <div class="intro-icon">🔍</div>
+      <div>
+        <div class="intro-title">Job Market Search Skill · 招聘数据采集技能</div>
+        <div class="intro-desc">负责从互联网采集并结构化岗位数据，是整个分析流水线的第一环节。底层调用 WebSearch MCP 工具（支持 DuckDuckGo / Google / Baidu），将非结构化招聘页面转化为标准化岗位条目，为下游技能提供可靠的数据来源。</div>
+        <div class="intro-tags">
+          <span class="intro-tag">DeepSeek V4 Flash</span>
+          <span class="intro-tag">max_iter=12</span>
+          <span class="intro-tag">WebSearch MCP</span>
+          <span class="intro-tag">turbo 工具调用</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- Input -->
+      <div class="card">
+        <div class="card-title">📥 支持的查询约束</div>
+        <div class="io-block" style="margin-bottom:10px;">
+          <div class="io-label input-label">INPUT CONSTRAINTS</div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">role</strong> — 岗位关键词或岗位族</span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">location</strong> — 地区约束（北京、上海、远程等）</span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">time_range</strong> — 时间范围（近3个月、2024年等）</span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">company_type</strong> — 国内大厂 / 外企 / 初创 / 金融</span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">industry</strong> — 行业约束</span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">seniority</strong> — 实习 / 校招 / 社招</span></div>
+          <div class="io-item"><span class="io-dot in"></span><span><strong style="color:var(--text-primary)">target_employers</strong> — 指定目标公司</span></div>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div class="card">
+        <div class="card-title">📤 结构化输出格式</div>
+        <div class="output-preview">
+<span class="key">success:</span> <span class="val">true</span>
+<span class="key">query_summary:</span> <span class="val">近3个月国内大厂数据岗位</span>
+<span class="key">filters:</span>
+  role: 数据分析师
+  location: 北京
+  company_type: 国内大厂
+  seniority: 校招
+<span class="key">jobs:</span>
+- title: <span class="val">数据分析师（校招）</span>
+  normalized_role: <span class="val">Data Analyst</span>
+  company: <span class="val">ByteDance</span>
+  location: <span class="val">北京</span>
+  url: <span class="val">https://...</span>
+  job_description: <span class="val">...</span>
+<span class="key">market_search_notes:</span> <span class="val">共找到12条，去重后8条</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚙️ 工作流程</div>
+      <ul class="step-list">
+        <li><div class="step-num blue">1</div><div>解析用户搜索约束（岗位、地区、时间、公司类型、行业、资历、目标雇主）</div></li>
+        <li><div class="step-num blue">2</div><div>调用 <strong style="color:var(--accent-blue)">job_posting_web_search</strong> 搜索相关招聘页面，优先选择直招页、ATS 系统、知名招聘平台</div></li>
+        <li><div class="step-num blue">3</div><div>对重复岗位条目进行去重过滤</div></li>
+        <li><div class="step-num blue">4</div><div>保留完整 job_description（若来源不暴露 JD 则保留摘录），同时保留原始 URL</div></li>
+        <li><div class="step-num blue">5</div><div>返回结构化文本，字段不可用时写 "unknown"，搜索质量差时在 market_search_notes 中明确说明</div></li>
+      </ul>
+      <div class="constraint-box">
+        <strong>数据约束</strong>：不得编造岗位、公司、发布时间或 URL；搜索结果不足时必须在 notes 中说明覆盖范围和来源局限性。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔗 工具链</div>
+      <div class="pipeline">
+        <span class="pipe-node amber">用户查询</span>
+        <span class="pipe-arrow">→</span>
+        <span class="pipe-node blue">约束解析</span>
+        <span class="pipe-arrow">→</span>
+        <span class="pipe-node blue">job_posting_web_search (MCP)</span>
+        <span class="pipe-arrow">→</span>
+        <span class="pipe-node blue">去重 · 结构化</span>
+        <span class="pipe-arrow">→</span>
+        <span class="pipe-node emerald">结构化岗位列表</span>
+      </div>
+      <div style="margin-top:10px;">
+        <span class="tag blue">DuckDuckGo</span>
+        <span class="tag blue">Google Search</span>
+        <span class="tag blue">Baidu Search</span>
+        <span class="tag muted">招聘平台页面</span>
+        <span class="tag muted">公司 Career 页</span>
+        <span class="tag muted">ATS 系统</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: EXTRACT ==================== -->
+  <div id="tab-extract" class="tab-content">
+    <div class="section-intro-card extract-intro">
+      <div class="intro-icon">🧩</div>
+      <div>
+        <div class="intro-title">Job Skill Extraction Skill · 岗位技能提取技能</div>
+        <div class="intro-desc">将原始岗位描述（JD）转化为标准化的角色-技能结构，是连接数据采集与趋势分析的核心处理层。支持单条 JD、批量处理、非结构化文本、搜索结果批处理和直接岗位画像五种模式，覆盖各类输入场景。</div>
+        <div class="intro-tags">
+          <span class="intro-tag">5 种提取函数</span>
+          <span class="intro-tag">无外部工具依赖</span>
+          <span class="intro-tag">纯 LLM 提取</span>
+          <span class="intro-tag">skill_taxonomy 支持</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🗂️ 五种提取函数</div>
+      <div class="three-col" style="margin-top:12px;">
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-purple);">job_skill_extraction</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">处理单条完整结构化 JD。需提供：job_title, job_description, company, industry 等字段。</div>
+          <div style="margin-top:8px;"><span class="tag purple">结构化 JD</span><span class="tag purple">单条</span></div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-purple);">job_skill_extraction_from_text</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">处理用户粘贴的非结构化 JD 文本。先由 LLM 归一化为结构化字段，再提取技能。</div>
+          <div style="margin-top:8px;"><span class="tag amber">非结构化</span><span class="tag purple">用户粘贴</span></div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-purple);">role_skill_profile</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">仅给岗位名时，返回该岗位的稳定技能画像。<strong style="color:var(--accent-purple)">功能③的优先路径</strong>，无需实时搜索。</div>
+          <div style="margin-top:8px;"><span class="tag emerald">仅岗位名</span><span class="tag emerald">快速画像</span></div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-purple);">batch_job_skill_extraction</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">批量处理 JSON 格式的岗位列表，适用于大规模技能频率统计。</div>
+          <div style="margin-top:8px;"><span class="tag purple">JSON 列表</span><span class="tag purple">批量</span></div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-purple);">job_skill_extraction_from_search_results</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">直接处理 Job Market Search Skill 的结构化输出，无需手动转换格式。</div>
+          <div style="margin-top:8px;"><span class="tag blue">Search 输出</span><span class="tag purple">下游处理</span></div>
+        </div>
+        <div class="io-block" style="background:rgba(245,158,11,0.04);border-color:rgba(245,158,11,0.15);">
+          <div class="io-label" style="color:var(--accent-amber);">可选: skill_taxonomy_json</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">可传入自定义技能分类体系，用于将提取结果映射到标准化技能树。</div>
+          <div style="margin-top:8px;"><span class="tag amber">可选参数</span><span class="tag amber">分类体系</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📤 提取输出字段</div>
+        <div class="io-block">
+          <div class="io-label output-label">EXTRACTED FIELDS</div>
+          <div class="io-item"><span class="io-dot out"></span><span>normalized_role — 标准化岗位名称</span></div>
+          <div class="io-item"><span class="io-dot out"></span><span>required_skills — 必备技能列表</span></div>
+          <div class="io-item"><span class="io-dot out"></span><span>preferred_skills — 加分技能列表</span></div>
+          <div class="io-item"><span class="io-dot out"></span><span>tools_and_platforms — 常用工具和平台</span></div>
+          <div class="io-item"><span class="io-dot out"></span><span>experience_requirements — 经验要求</span></div>
+          <div class="io-item"><span class="io-dot out"></span><span>education_requirements — 学历要求</span></div>
+          <div class="io-item"><span class="io-dot out"></span><span>industry_context — 行业上下文</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚙️ 选路逻辑</div>
+        <ul class="step-list">
+          <li><div class="step-num purple">1</div><div>用户只有岗位名 → <strong style="color:var(--accent-purple)">role_skill_profile</strong>（最快路径）</div></li>
+          <li><div class="step-num purple">2</div><div>用户粘贴非结构化 JD → <strong style="color:var(--accent-purple)">from_text</strong>（LLM 先归一化）</div></li>
+          <li><div class="step-num purple">3</div><div>清晰单条结构化 JD → <strong style="color:var(--accent-purple)">job_skill_extraction</strong></div></li>
+          <li><div class="step-num purple">4</div><div>多条岗位 JSON 列表 → <strong style="color:var(--accent-purple)">batch_extraction</strong></div></li>
+          <li><div class="step-num purple">5</div><div>来自 Search 的数据 → <strong style="color:var(--accent-purple)">from_search_results</strong></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: TREND ==================== -->
+  <div id="tab-trend" class="tab-content">
+    <div class="section-intro-card trend-intro">
+      <div class="intro-icon">📈</div>
+      <div>
+        <div class="intro-title">Market Trend Analysis Skill · 市场趋势分析技能</div>
+        <div class="intro-desc">基于 Job Market Search 和 Job Skill Extraction 的结构化输出，通过纯 LLM 推理生成岗位需求排名、技能频率统计、技能共现关系和趋势摘要。<strong style="color:var(--accent-emerald)">无外部工具调用</strong>，完全依赖 LLM 对传入数据的分析与整合。</div>
+        <div class="intro-tags">
+          <span class="intro-tag">纯 LLM 推理</span>
+          <span class="intro-tag">无外部工具</span>
+          <span class="intro-tag">max_iter=10</span>
+          <span class="intro-tag">数据驱动分析</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 支持的分析类型</div>
+      <div class="three-col" style="margin-top:10px;">
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-emerald);">需求量排名</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">按岗位出现频次对角色进行需求量排名，识别当前市场最热门的职位类别。</div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-emerald);">技能频率统计</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">统计各技能在岗位中出现的频率，区分高频必备技能和低频加分技能。</div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-emerald);">增长 / 衰退识别</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">在有时间跨度数据时，识别快速增长或下降的岗位和技能。</div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-emerald);">技能共现分析</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">分析哪些技能经常出现在同一岗位中，识别技能组合模式与技能簇。</div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-emerald);">多维过滤</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">支持按地区、公司类型、行业、资历层次、时间范围过滤所有分析结果。</div>
+        </div>
+        <div class="io-block">
+          <div class="io-label" style="color:var(--accent-emerald);">市场情报摘要</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.6;">为特定岗位族或技能集生成综合市场情报摘要，供顶层 Agent 整合。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📤 输出结构（功能①）</div>
+        <div class="output-preview">
+<span class="key">success:</span> <span class="val">true</span>
+<span class="key">analysis_summary:</span>
+  <span class="val">数据类岗位需求持续增长，AI 方向最热</span>
+<span class="key">role_demand_ranking:</span>
+  1. 数据分析师 (高频)
+  2. 算法工程师 (增长最快)
+  3. 数据科学家
+<span class="key">skill_frequency_ranking:</span>
+  1. Python — 出现率 94%
+  2. SQL — 出现率 87%
+  3. 机器学习 — 出现率 71%
+<span class="key">trend_notes:</span>
+  <span class="val">LLM 相关岗位 3 个月增长 40%</span>
+  <span class="val">样本量: 32条有效岗位</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚠️ 重要约束</div>
+        <div class="constraint-box" style="margin-top:0;">
+          <strong>无工具版本</strong>：Market Trend Analysis 不调用任何外部工具，所有分析基于传入的 query 字符串中已包含的数据。<br><br>
+          <strong>数据传递规范</strong>：顶层 Agent 必须将用户问题 + 搜索结果 + 技能提取结果全部拼接进单一 query 字符串传入，不得传递额外参数。<br><br>
+          <strong>数据诚实性</strong>：不得编造技能频率、岗位数量、薪资或趋势数字；样本不足时必须明确说明。
+        </div>
+        <div style="margin-top:12px;">
+          <div class="card-title" style="font-size:0.82rem;">触发条件</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.7;">
+            ✅ 功能①：有搜索 + 提取结果时必须调用<br>
+            ✅ 功能③：用户明确问"趋势/高频/市场要求"时调用<br>
+            ❌ 功能②：简历推荐时一般不调用（除非用户明确要求趋势背景）<br>
+            ❌ 功能③-单 JD：用户粘贴单个 JD 时不需要趋势分析
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: MATCH (TREE VIZ) ==================== -->
+  <div id="tab-match" class="tab-content">
+    <div class="section-intro-card match-intro">
+      <div class="intro-icon">🎯</div>
+      <div>
+        <div class="intro-title">Resume Matching Recommendation Skill · 简历匹配推荐技能</div>
+        <div class="intro-desc">面向学生和应届生的核心推荐引擎，解析简历或自我描述，构建候选人能力画像，与岗位技能需求进行多维匹配，输出推荐岗位、匹配分数、技能缺口和行动建议。下方树状图展示完整匹配过程与输出结构。</div>
+        <div class="intro-tags">
+          <span class="intro-tag">简历解析</span>
+          <span class="intro-tag">技能匹配</span>
+          <span class="intro-tag">match_score</span>
+          <span class="intro-tag">skill_gap 分析</span>
+          <span class="intro-tag">面向学生用户</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match Tree Visualization -->
+    <div class="match-tree-container">
+      <div class="card-title" style="margin-bottom:4px;">🌲 简历匹配推荐 · 树状图可视化</div>
+      <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:16px;">示例候选人：计算机专业应届生，Python / SQL / 机器学习背景</div>
+      <svg id="match-svg" viewBox="0 0 1000 660" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="m-arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#374151"/>
+          </marker>
+          <marker id="m-arr-cyan" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#06b6d4"/>
+          </marker>
+          <marker id="m-arr-green" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#10b981"/>
+          </marker>
+          <marker id="m-arr-amber" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#f59e0b"/>
+          </marker>
+          <marker id="m-arr-rose" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#f43f5e"/>
+          </marker>
+          <filter id="node-shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.4"/></filter>
+        </defs>
+
+        <!-- ===== ROOT: Candidate Profile ===== -->
+        <rect x="340" y="16" width="320" height="86" rx="12" fill="#182230" stroke="#06b6d4" stroke-width="2" filter="url(#node-shadow)"/>
+        <text x="500" y="40" text-anchor="middle" fill="#06b6d4" font-size="12" font-family="sans-serif" font-weight="700">👤 候选人画像</text>
+        <text x="500" y="56" text-anchor="middle" fill="#e8ecf2" font-size="9.5" font-family="sans-serif">计算机专业 · 应届生 · 北京</text>
+        <text x="500" y="71" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">✓ Python  ✓ SQL  ✓ 机器学习  ✓ 数据可视化  ✓ 统计学</text>
+        <text x="500" y="86" text-anchor="middle" fill="#6b7280" font-size="8" font-family="sans-serif">偏好: 国内大厂 · 数据方向 · 校招</text>
+
+        <!-- ===== L1: ResumeMatchingAgent ===== -->
+        <rect x="360" y="134" width="280" height="46" rx="10" fill="#111827" stroke="#374151" stroke-width="1.2"/>
+        <text x="500" y="152" text-anchor="middle" fill="#a1aab8" font-size="10" font-family="sans-serif" font-weight="600">🎯 Resume Matching Skill</text>
+        <text x="500" y="168" text-anchor="middle" fill="#6b7280" font-size="8.5" font-family="monospace">解析简历 → 构建技能画像 → 匹配岗位库</text>
+
+        <!-- Root to Agent -->
+        <line x1="500" y1="102" x2="500" y2="134" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#m-arr-cyan)"/>
+
+        <!-- ===== Branch lines from agent to 4 roles ===== -->
+        <!-- Line to Role1 (leftmost) -->
+        <path d="M420 180 Q200 200 180 240" stroke="#374151" stroke-width="1" fill="none" marker-end="url(#m-arr)"/>
+        <!-- Line to Role2 -->
+        <path d="M460 180 Q380 205 360 240" stroke="#10b981" stroke-width="1.5" fill="none" marker-end="url(#m-arr-green)"/>
+        <!-- Line to Role3 -->
+        <path d="M540 180 Q620 205 640 240" stroke="#f59e0b" stroke-width="1.5" fill="none" marker-end="url(#m-arr-amber)"/>
+        <!-- Line to Role4 (rightmost) -->
+        <path d="M580 180 Q800 200 820 240" stroke="#374151" stroke-width="1" fill="none" marker-end="url(#m-arr)"/>
+
+        <!-- ===== ROLE NODES (L2) ===== -->
+
+        <!-- Role 1: 产品数据分析 78% -->
+        <rect x="60" y="240" width="200" height="72" rx="9" fill="#182230" stroke="#374151" stroke-width="1.2"/>
+        <text x="160" y="258" text-anchor="middle" fill="#a1aab8" font-size="10" font-family="sans-serif" font-weight="600">产品数据分析师</text>
+        <!-- score bar bg -->
+        <rect x="78" y="265" width="164" height="5" rx="3" fill="rgba(255,255,255,0.06)"/>
+        <rect x="78" y="265" width="128" height="5" rx="3" fill="#a1aab8"/>
+        <text x="78" y="280" fill="#6b7280" font-size="8" font-family="monospace">78%  匹配</text>
+        <text x="160" y="295" text-anchor="middle" fill="#6b7280" font-size="8" font-family="sans-serif">✓ SQL  ✓ 数据分析  ✓ 业务理解</text>
+        <text x="160" y="307" text-anchor="middle" fill="#f43f5e" font-size="8" font-family="sans-serif">✗ A/B测试  ✗ 产品思维</text>
+
+        <!-- Role 2: 数据分析师 88% (TOP MATCH - highlighted) -->
+        <rect x="295" y="236" width="210" height="80" rx="9" fill="#0f2318" stroke="#10b981" stroke-width="2" filter="url(#node-shadow)"/>
+        <text x="400" y="253" text-anchor="middle" fill="#10b981" font-size="10.5" font-family="sans-serif" font-weight="700">⭐ 数据分析师</text>
+        <!-- score bar -->
+        <rect x="312" y="260" width="176" height="5" rx="3" fill="rgba(255,255,255,0.06)"/>
+        <rect x="312" y="260" width="155" height="5" rx="3" fill="#10b981"/>
+        <text x="312" y="274" fill="#10b981" font-size="8.5" font-family="monospace" font-weight="700">88%  最高匹配</text>
+        <text x="400" y="290" text-anchor="middle" fill="#6b7280" font-size="8" font-family="sans-serif">✓ Python  ✓ SQL  ✓ 数据可视化</text>
+        <text x="400" y="302" text-anchor="middle" fill="#f43f5e" font-size="8" font-family="sans-serif">✗ Tableau  ✗ Power BI</text>
+        <text x="400" y="311" text-anchor="middle" fill="#10b981" font-size="7.5" font-family="sans-serif" font-weight="700">↑ 首选推荐</text>
+
+        <!-- Role 3: 数据科学家 71% -->
+        <rect x="537" y="240" width="200" height="72" rx="9" fill="#182230" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="637" y="258" text-anchor="middle" fill="#f59e0b" font-size="10" font-family="sans-serif" font-weight="600">数据科学家</text>
+        <rect x="555" y="265" width="164" height="5" rx="3" fill="rgba(255,255,255,0.06)"/>
+        <rect x="555" y="265" width="116" height="5" rx="3" fill="#f59e0b"/>
+        <text x="555" y="280" fill="#6b7280" font-size="8" font-family="monospace">71%  匹配</text>
+        <text x="637" y="295" text-anchor="middle" fill="#6b7280" font-size="8" font-family="sans-serif">✓ Python  ✓ 机器学习  ✓ 统计学</text>
+        <text x="637" y="307" text-anchor="middle" fill="#f43f5e" font-size="8" font-family="sans-serif">✗ Spark  ✗ 深度学习框架</text>
+
+        <!-- Role 4: 算法工程师 58% -->
+        <rect x="750" y="240" width="200" height="72" rx="9" fill="#182230" stroke="#374151" stroke-width="1.2"/>
+        <text x="850" y="258" text-anchor="middle" fill="#a1aab8" font-size="10" font-family="sans-serif" font-weight="600">算法工程师</text>
+        <rect x="768" y="265" width="164" height="5" rx="3" fill="rgba(255,255,255,0.06)"/>
+        <rect x="768" y="265" width="95" height="5" rx="3" fill="#a1aab8"/>
+        <text x="768" y="280" fill="#6b7280" font-size="8" font-family="monospace">58%  匹配</text>
+        <text x="850" y="295" text-anchor="middle" fill="#6b7280" font-size="8" font-family="sans-serif">✓ Python  ✓ 机器学习</text>
+        <text x="850" y="307" text-anchor="middle" fill="#f43f5e" font-size="8" font-family="sans-serif">✗ C++  ✗ 系统优化  ✗ 大规模训练</text>
+
+        <!-- ===== L3: Detail branches from top match (Role 2) ===== -->
+        <!-- Lines from Role2 to detail nodes -->
+        <path d="M360 316 Q280 350 250 390" stroke="#10b981" stroke-width="1.2" fill="none" marker-end="url(#m-arr-green)" stroke-dasharray="4 2"/>
+        <path d="M400 316 Q400 365 400 390" stroke="#10b981" stroke-width="1.2" fill="none" marker-end="url(#m-arr-green)" stroke-dasharray="4 2"/>
+        <path d="M440 316 Q520 350 550 390" stroke="#f43f5e" stroke-width="1.2" fill="none" marker-end="url(#m-arr-rose)" stroke-dasharray="4 2"/>
+
+        <!-- Detail: Matched Skills -->
+        <rect x="130" y="390" width="200" height="100" rx="9" fill="#071a10" stroke="#10b981" stroke-width="1.2"/>
+        <text x="230" y="410" text-anchor="middle" fill="#10b981" font-size="10" font-family="sans-serif" font-weight="700">✅ 已匹配技能</text>
+        <text x="146" y="428" fill="#a1aab8" font-size="8.5" font-family="sans-serif">• Python — 数据处理核心语言</text>
+        <text x="146" y="443" fill="#a1aab8" font-size="8.5" font-family="sans-serif">• SQL — 数据查询必备</text>
+        <text x="146" y="458" fill="#a1aab8" font-size="8.5" font-family="sans-serif">• 数据可视化 — Matplotlib等</text>
+        <text x="146" y="473" fill="#a1aab8" font-size="8.5" font-family="sans-serif">• 统计学 — 业务分析基础</text>
+        <text x="146" y="484" fill="#6b7280" font-size="7.5" font-family="sans-serif">4/6 核心技能已具备</text>
+
+        <!-- Detail: Learning Priority -->
+        <rect x="355" y="390" width="200" height="100" rx="9" fill="#0f1a2e" stroke="#3b82f6" stroke-width="1.2"/>
+        <text x="455" y="410" text-anchor="middle" fill="#3b82f6" font-size="10" font-family="sans-serif" font-weight="700">📚 学习优先级</text>
+        <text x="371" y="428" fill="#a1aab8" font-size="8.5" font-family="sans-serif">① Tableau / Power BI (高优先)</text>
+        <text x="371" y="443" fill="#a1aab8" font-size="8.5" font-family="sans-serif">② A/B 测试方法论</text>
+        <text x="371" y="458" fill="#a1aab8" font-size="8.5" font-family="sans-serif">③ 业务思维 · 产品感</text>
+        <text x="371" y="473" fill="#a1aab8" font-size="8.5" font-family="sans-serif">④ Excel 高级操作</text>
+        <text x="371" y="484" fill="#6b7280" font-size="7.5" font-family="sans-serif">预计补齐周期: 4-8 周</text>
+
+        <!-- Detail: Skill Gaps -->
+        <rect x="480" y="390" width="230" height="100" rx="9" fill="#1a0a0f" stroke="#f43f5e" stroke-width="1.2"/>
+        <text x="595" y="410" text-anchor="middle" fill="#f43f5e" font-size="10" font-family="sans-serif" font-weight="700">❌ 技能缺口</text>
+        <text x="496" y="428" fill="#a1aab8" font-size="8.5" font-family="sans-serif">• Tableau / Power BI — BI 工具</text>
+        <text x="496" y="443" fill="#a1aab8" font-size="8.5" font-family="sans-serif">• A/B 测试 — 实验设计</text>
+        <text x="496" y="458" fill="#a1aab8" font-size="8.5" font-family="sans-serif">• 产品思维 — 业务理解深度</text>
+        <text x="496" y="473" fill="#6b7280" font-size="8.5" font-family="sans-serif">→ 在 JD 中出现频率 &gt;70%</text>
+        <text x="496" y="484" fill="#6b7280" font-size="7.5" font-family="sans-serif">缺口优先级: 高 / 中 / 中</text>
+
+        <!-- Lines from Role2 to L3 nodes -->
+        <line x1="380" y1="316" x2="340" y2="390" stroke="#10b981" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.5"/>
+        <line x1="400" y1="316" x2="455" y2="390" stroke="#3b82f6" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.5"/>
+        <line x1="430" y1="316" x2="550" y2="390" stroke="#f43f5e" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.5"/>
+
+        <!-- ===== L4: Final recommendation ===== -->
+        <rect x="200" y="518" width="560" height="72" rx="10" fill="#111827" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="480" y="537" text-anchor="middle" fill="#f59e0b" font-size="11" font-family="sans-serif" font-weight="700">📤 最终推荐输出</text>
+        <text x="480" y="554" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">首选: 数据分析师 (88%) → 推荐字节/阿里/美团等大厂校招岗位</text>
+        <text x="480" y="570" text-anchor="middle" fill="#a1aab8" font-size="8.5" font-family="sans-serif">备选: 产品数据分析 (78%) · 数据科学家 (71%，需补充 Spark/深度学习)</text>
+        <text x="480" y="584" text-anchor="middle" fill="#6b7280" font-size="8" font-family="sans-serif">简历建议: 突出 Python 项目经历 · 补充可视化作品集 · 添加数据分析实习经历</text>
+
+        <!-- Lines to final output -->
+        <line x1="230" y1="490" x2="340" y2="518" stroke="#10b981" stroke-width="0.8" opacity="0.5"/>
+        <line x1="455" y1="490" x2="450" y2="518" stroke="#3b82f6" stroke-width="0.8" opacity="0.5"/>
+        <line x1="595" y1="490" x2="600" y2="518" stroke="#f43f5e" stroke-width="0.8" opacity="0.5"/>
+
+        <!-- Score legend -->
+        <rect x="16" y="400" width="100" height="80" rx="7" fill="#0b1120" stroke="#374151" stroke-width="1"/>
+        <text x="66" y="418" text-anchor="middle" fill="#6b7280" font-size="8.5" font-family="sans-serif" font-weight="700">匹配分数</text>
+        <rect x="26" y="428" width="8" height="8" rx="2" fill="#10b981"/>
+        <text x="40" y="437" fill="#a1aab8" font-size="7.5" font-family="sans-serif">85%+</text>
+        <rect x="26" y="444" width="8" height="8" rx="2" fill="#f59e0b"/>
+        <text x="40" y="453" fill="#a1aab8" font-size="7.5" font-family="sans-serif">70-84%</text>
+        <rect x="26" y="460" width="8" height="8" rx="2" fill="#374151"/>
+        <text x="40" y="469" fill="#a1aab8" font-size="7.5" font-family="sans-serif">55-69%</text>
+        <rect x="26" y="476" width="8" height="8" rx="2" fill="#1a0a0f" stroke="#f43f5e" stroke-width="1"/>
+        <text x="40" y="485" fill="#a1aab8" font-size="7.5" font-family="sans-serif">技能缺口</text>
+      </svg>
+    </div>
+
+    <!-- Match I/O detail -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📥 输入形式</div>
+        <ul class="step-list">
+          <li><div class="step-num cyan">①</div><div><strong style="color:var(--text-primary)">简历文本</strong> — 直接粘贴简历内容，Agent 自动解析结构</div></li>
+          <li><div class="step-num cyan">②</div><div><strong style="color:var(--text-primary)">自我描述</strong> — "我是计算机专业，会 Python 和 SQL..."</div></li>
+          <li><div class="step-num cyan">③</div><div><strong style="color:var(--text-primary)">约束条件</strong> — 地区偏好、公司类型、行业、资历、薪资范围</div></li>
+          <li><div class="step-num cyan">④</div><div><strong style="color:var(--text-primary)">岗位样本</strong>（可选）— 用户明确要求时，可附加搜索结果中的具体在招岗位</div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">📤 输出结构</div>
+        <div class="output-preview">
+<span class="key">recommended_roles:</span>
+  - role: <span class="val">数据分析师</span>
+    <span class="key">match_score:</span> <span class="val">88%</span>
+    <span class="key">reason:</span> <span class="val">Python/SQL 完全匹配...</span>
+    <span class="key">matched_skills:</span> <span class="val">[Python, SQL, 可视化]</span>
+    <span class="key">missing:</span> <span class="val">[Tableau, A/B测试]</span>
+    learning_priority: [Tableau(高), A/B(中)]
+    resume_tip: <span class="val">突出数据项目经历</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚙️ 路由规则</div>
+      <div class="two-col" style="margin-top:10px;margin-bottom:0;">
+        <div>
+          <div style="font-size:0.78rem;color:var(--accent-emerald);font-weight:700;margin-bottom:8px;">✅ 直接调用匹配（不触发搜索）</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.8;">
+            • 用户提供简历或自我描述<br>
+            • 有"偏好大厂、某城市、某行业"等约束<br>
+            • 用户说"帮我推荐岗位"<br>
+            → 约束直接传入匹配技能，不触发网络搜索
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;color:var(--accent-blue);font-weight:700;margin-bottom:8px;">🔍 先搜索再匹配（触发搜索）</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.8;">
+            • 用户明确要求"具体在招岗位"<br>
+            • 用户要求"招聘链接"<br>
+            • 用户要求"某公司正在招什么职位"<br>
+            → 先触发 Job Market Search，再将岗位样本传入匹配
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer / Acknowledgements -->
+  <div class="footer">
+    <div class="footer-title">🙏 Acknowledgements · 致谢</div>
+    <div class="contributors">
+      <div class="contributor-card">
+        <div class="contributor-avatar" style="background:linear-gradient(135deg,#1e3a5f,#3b82f6);">L</div>
+        <div>
+          <div class="contributor-name">Leyi WU</div>
+          <div class="contributor-role">Contributor</div>
+        </div>
+      </div>
+      <div class="contributor-card">
+        <div class="contributor-avatar" style="background:linear-gradient(135deg,#2d1b69,#8b5cf6);">Y</div>
+        <div>
+          <div class="contributor-name">Yifan ZHAO</div>
+          <div class="contributor-role">Contributor</div>
+        </div>
+      </div>
+      <div class="contributor-card">
+        <div class="contributor-avatar" style="background:linear-gradient(135deg,#064e3b,#10b981);">Y</div>
+        <div>
+          <div class="contributor-name">Yuxuan OUYANG</div>
+          <div class="contributor-role">Contributor</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-meta">
+      Built on <a href="https://github.com/EnVision-Research/FractFlow" target="_blank">FractFlow</a> · Fractal Intelligence Framework
+      &nbsp;·&nbsp; Powered by DeepSeek V4 Flash
+      &nbsp;·&nbsp; <a href="https://github.com/Fu-fangteng/job_market_agent" target="_blank">GitHub Repository</a>
+    </div>
+  </div>
+
+</div><!-- /app-container -->
+
+<script>
+// Tab switching
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector('.tab-btn.tab-' + name).classList.add('active');
+}
+
+// Particle canvas
+(function() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const N = 55;
+  for (let i = 0; i < N; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.2 + 0.3,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      alpha: Math.random() * 0.4 + 0.1,
+      color: ['59,130,246','139,92,246','16,185,129','6,182,212','245,158,11'][Math.floor(Math.random()*5)]
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(59,130,246,${0.06 * (1 - dist/120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    // Draw particles
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+      ctx.fill();
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

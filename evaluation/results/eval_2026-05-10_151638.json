@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-05-10_151638",
+  "functions": {
+    "f1": {
+      "function": "f1_demand_query",
+      "results": [
+        {
+          "id": "f1_001",
+          "function": "f1_demand_query",
+          "query": "最近3个月北京互联网大厂数据分析岗需求趋势",
+          "success": true,
+          "latency_s": 9.07,
+          "output_preview": "<tool_request>\n{\n    \"tool_calls\": [\n        {\n            \"function\": {\n                \"name\": \"search_job_postings\",\n                \"arguments\": {\n                    \"query\": \"数据分析\",\n                    \"location\": \"北京\",\n                    \"company_type\": \"互联网大厂\",\n                    \"time_range\": \"最近3个月\",\n                    \"seniority\": \"\"\n                }\n            }\n        }\n    ]\n}\n",
+          "scores": {
+            "structure_completeness": 1.0,
+            "filter_adherence": {
+              "score": 5.0,
+              "reason": "The output correctly translates all specified filtering constraints from the query—location (北京), company type (互联网大厂), time range (最近3个月), and job title (数据分析)—into the tool call arguments, with no missing or incorrect filters."
+            },
+            "content_quality": {
+              "score": 1.0,
+              "reason": "The agent output contains only a tool request with no actual market analysis, data points, named companies, or trend reasoning to evaluate."
+            },
+            "f1_avg": 2.33
+          },
+          "error": ""
+        }
+      ],
+      "average_score": 2.33
+    }
+  },
+  "system": {
+    "total_test_cases": 1,
+    "failed_calls": 0,
+    "tool_call_success_rate_pct": 100.0,
+    "avg_latency_s": 9.07,
+    "total_wall_time_s": 12.8,
+    "overall_score": 2.33,
+    "f1_avg": 2.33,
+    "f2_avg": 0.0,
+    "f3_avg": 0.0
+  }
+}

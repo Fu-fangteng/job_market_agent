@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-05-10_151202",
+  "functions": {
+    "f2": {
+      "function": "f2_resume_recommendation",
+      "results": [
+        {
+          "id": "f2_001",
+          "function": "f2_resume_recommendation",
+          "query": "根据我的简历推荐合适的岗位\n\nResume:\nEducation: B.S. Statistics, Peking University, 2021. Work Experience: Data Analyst at ByteDance (2021-2024) — built A/B testing frameworks, dashboards in Tableau, SQL query optimization. Skills: Python (pandas, numpy, sklearn), SQL, Tableau, Excel, statistics, A/B testing. Projects: user retention analysis pipeline, automated reporting system.",
+          "success": true,
+          "latency_s": 36.88,
+          "output_preview": "success: true\n\ncandidate_profile:\n- education: B.S. Statistics, Peking University, 2021\n- projects:\n  - 用户留存分析管道 (user retention analysis pipeline)\n  - 自动报告系统 (automated reporting system)\n- internships_or_work_experience:\n  - 数据分析师 @ 字节跳动 (2021-2024) — 搭建 A/B 测试框架、用 Tableau 制作仪表盘、SQL 查询优化\n- demonstrated_skills:\n  - Python (pandas, numpy, sklearn) — 在项目和工作中使用\n  - SQL — 在工作中优化查询\n  - Tableau — 用于仪表盘制",
+          "scores": {
+            "recommendation_diversity": 5.0,
+            "role_match_score": {
+              "score": 4.5,
+              "reason": "The recommendations are highly tailored to the candidate's background, with detailed skill matching, clear evidence from the resume, and well-justified reasoning for each role, though the top recommendation could be slightly more specific about company or location."
+            },
+            "skill_gap_accuracy": {
+              "score": 4.5,
+              "reason": "The identified skill gaps are highly accurate and relevant, correctly distinguishing between the candidate's demonstrated strengths and specific missing areas like deep ML modeling, ETL tools, and business impact quantification, with actionable suggestions for each."
+            },
+            "f2_avg": 4.67
+          },
+          "error": ""
+        }
+      ],
+      "average_score": 4.67
+    }
+  },
+  "system": {
+    "total_test_cases": 1,
+    "failed_calls": 0,
+    "tool_call_success_rate_pct": 100.0,
+    "avg_latency_s": 36.88,
+    "total_wall_time_s": 41.1,
+    "overall_score": 4.67,
+    "f1_avg": 0.0,
+    "f2_avg": 4.67,
+    "f3_avg": 0.0
+  }
+}

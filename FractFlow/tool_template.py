@@ -68,8 +68,8 @@ class ToolTemplate:
             @classmethod
             def create_config(cls):
                 return ConfigManager(
-                    provider='openai',
-                    openai_model='gpt-4',
+                    provider='deepseek',
+                    deepseek_model='deepseek-chat',
                     max_iterations=20,
                     custom_system_prompt=cls.SYSTEM_PROMPT
                 )
@@ -174,8 +174,8 @@ class ToolTemplate:
             @classmethod
             def create_config(cls):
                 return ConfigManager(
-                    provider='openai',
-                    openai_model='gpt-4',
+                    provider='deepseek',
+                    deepseek_model='deepseek-chat',
                     max_iterations=20,
                     custom_system_prompt=cls.SYSTEM_PROMPT
                 )

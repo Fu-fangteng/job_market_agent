@@ -1,0 +1,47 @@
+{
+  "timestamp": "2026-05-10_151249",
+  "functions": {
+    "f3": {
+      "function": "f3_skill_analysis",
+      "results": [
+        {
+          "id": "f3_001",
+          "function": "f3_skill_analysis",
+          "query": "机器学习工程师所需技能分析",
+          "success": true,
+          "latency_s": 15.78,
+          "output_preview": "success:\ntrue\n\ninput_summary:\n对\"机器学习工程师\"（Machine Learning Engineer）角色进行的快速技能档案分析。\n\nextraction_result:\n```json\n{\n  \"success\": true,\n  \"query\": \"机器学习工程师\",\n  \"matched_role\": \"Machine Learning Engineer\",\n  \"normalized_role_category\": \"AI/ML Engineer\",\n  \"matched_aliases\": [\"机器学习工程师\"],\n  \"required\": [\"Python\", \"Machine Learning\", \"Statistics\", \"PyTorch\", \"TensorFlow\", \"SQL\", \"Scikit-learn\", \"Git\"],\n  \"",
+          "scores": {
+            "structure_completeness": 5.0,
+            "skill_coverage": {
+              "score": 5.0,
+              "reason": "The output comprehensively captures all expected must-have technical skills (Python, PyTorch, TensorFlow, SQL, Statistics) and preferred skills (Docker, MLOps, Spark, Kubernetes), while also including relevant soft skills like Git and additional tools, fully meeting industry expectations."
+            },
+            "required_preferred_distinction": {
+              "score": 4.5,
+              "reason": "The output clearly separates required and preferred skills with a sensible, actionable split that aligns well with the reference, though including 'Git' and 'Scikit-learn' in required slightly broadens the must-have set."
+            },
+            "content_quality": {
+              "score": 4.5,
+              "reason": "The analysis is comprehensive, covering required and preferred skills, tools, experience, education, and trends, with a clear structure and useful notes, though it lacks explicit trend data or market demand details."
+            },
+            "f3_avg": 4.67
+          },
+          "error": ""
+        }
+      ],
+      "average_score": 4.73
+    }
+  },
+  "system": {
+    "total_test_cases": 1,
+    "failed_calls": 0,
+    "tool_call_success_rate_pct": 100.0,
+    "avg_latency_s": 15.78,
+    "total_wall_time_s": 22.0,
+    "overall_score": 4.73,
+    "f1_avg": 0.0,
+    "f2_avg": 0.0,
+    "f3_avg": 4.73
+  }
+}

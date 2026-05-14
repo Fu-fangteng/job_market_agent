@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-05-10_151719",
+  "functions": {
+    "f1": {
+      "function": "f1_demand_query",
+      "results": [
+        {
+          "id": "f1_001",
+          "function": "f1_demand_query",
+          "query": "最近3个月北京互联网大厂数据分析岗需求趋势",
+          "success": true,
+          "latency_s": 32.35,
+          "output_preview": "success:\ntrue\n\nanalysis_summary:\n由于未提供结构化招聘数据集，本分析基于一般职业市场知识，对北京地区互联网大厂（字节跳动、阿里巴巴、腾讯、百度、美团、京东等）数据分析相关岗位近3个月的需求趋势进行定性估计。所有精确计数、发布频率和样本量均标记为“insufficient data”，以下结论需以实际数据验证为准。\n\nfilters_applied:\n- time_range: 最近3个月（估算约为2024年11月 – 2025年1月）\n- location: 北京\n- company_type: 互联网大厂（头部互联网企业）\n- industry: 互联网/科技\n- seniority: 未指定（可能涵盖初级到高级）\n\nsample_info:\n- job_count: insufficient data\n- time_span: insufficient ",
+          "scores": {
+            "structure_completeness": 5.0,
+            "filter_adherence": {
+              "score": 3.0,
+              "reason": "The output correctly identifies the location (Beijing), time range (last 3 months), company type (major internet companies), and industry (internet/tech), but it fails to apply a seniority filter as specified in the query (data analysis roles) and relies on qualitative estimates with 'insufficient data' rather than concrete filtering results."
+            },
+            "content_quality": {
+              "score": 2.0,
+              "reason": "The analysis lacks concrete data points, named companies are generic, and all frequency/trend indicators are marked as 'insufficient data', making the role demand ranking and skill trends unsupported by evidence."
+            },
+            "f1_avg": 3.33
+          },
+          "error": ""
+        }
+      ],
+      "average_score": 3.33
+    }
+  },
+  "system": {
+    "total_test_cases": 1,
+    "failed_calls": 0,
+    "tool_call_success_rate_pct": 100.0,
+    "avg_latency_s": 32.35,
+    "total_wall_time_s": 36.9,
+    "overall_score": 3.33,
+    "f1_avg": 3.33,
+    "f2_avg": 0.0,
+    "f3_avg": 0.0
+  }
+}

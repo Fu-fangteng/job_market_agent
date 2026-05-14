@@ -1,0 +1,73 @@
+[
+  {
+    "id": "f1_001",
+    "query": "最近3个月北京互联网大厂数据分析岗需求趋势",
+    "expected_filters": {
+      "location": "北京",
+      "time_range": "3个月",
+      "company_type": "大厂"
+    },
+    "expected_sections": [
+      "role_demand_ranking",
+      "skill_frequency_ranking",
+      "fast_growing_skills"
+    ]
+  },
+  {
+    "id": "f1_002",
+    "query": "2026年上海金融行业AI算法岗位需求量排名",
+    "expected_filters": {
+      "location": "上海",
+      "industry": "金融",
+      "time_range": "2026年"
+    },
+    "expected_sections": [
+      "role_demand_ranking",
+      "skill_frequency_ranking",
+      "trend_notes"
+    ]
+  },
+  {
+    "id": "f1_003",
+    "query": "国内一线城市应届生数据科学岗位热度及技能要求",
+    "expected_filters": {
+      "location": "国内一线城市",
+      "seniority": "应届生"
+    },
+    "expected_sections": [
+      "role_demand_ranking",
+      "skill_frequency_ranking",
+      "fast_growing_skills",
+      "skill_clusters"
+    ]
+  },
+  {
+    "id": "f1_004",
+    "query": "近6个月深圳外资企业数据工程师和大数据开发岗位需求对比",
+    "expected_filters": {
+      "location": "深圳",
+      "company_type": "外资",
+      "time_range": "6个月"
+    },
+    "expected_sections": [
+      "role_demand_ranking",
+      "skill_co_occurrence",
+      "trend_notes"
+    ]
+  },
+  {
+    "id": "f1_005",
+    "query": "全国互联网行业近3个月机器学习工程师和NLP工程师的技能需求趋势",
+    "expected_filters": {
+      "industry": "互联网",
+      "time_range": "3个月"
+    },
+    "expected_sections": [
+      "role_demand_ranking",
+      "skill_frequency_ranking",
+      "fast_growing_skills",
+      "skill_co_occurrence",
+      "skill_clusters"
+    ]
+  }
+]

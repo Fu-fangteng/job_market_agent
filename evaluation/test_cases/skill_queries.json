@@ -1,0 +1,37 @@
+[
+  {
+    "id": "f3_001",
+    "query": "机器学习工程师所需技能分析",
+    "expected_required": ["Python", "PyTorch", "TensorFlow", "SQL", "统计学"],
+    "expected_preferred": ["Docker", "MLOps", "Spark", "Kubernetes"],
+    "expected_tools": ["PyTorch", "TensorFlow", "sklearn", "Git"]
+  },
+  {
+    "id": "f3_002",
+    "query": "大数据开发工程师岗位技能要求",
+    "expected_required": ["Java", "Python", "SQL", "Hadoop", "Spark", "Flink"],
+    "expected_preferred": ["Kafka", "Hive", "HBase", "ClickHouse"],
+    "expected_tools": ["Spark", "Flink", "Hadoop", "Git", "Linux"]
+  },
+  {
+    "id": "f3_003",
+    "query": "大模型算法工程师（LLM Engineer）需要哪些技能",
+    "expected_required": ["Python", "PyTorch", "LLM微调", "Transformer架构", "NLP"],
+    "expected_preferred": ["LoRA", "RLHF", "RAG", "vLLM", "分布式训练"],
+    "expected_tools": ["Hugging Face", "PyTorch", "CUDA", "Git", "Linux"]
+  },
+  {
+    "id": "f3_004",
+    "query": "数据分析师岗位要求什么技能",
+    "expected_required": ["SQL", "Python", "Excel", "统计学", "数据可视化"],
+    "expected_preferred": ["Tableau", "Power BI", "A/B测试", "机器学习基础"],
+    "expected_tools": ["SQL", "Python", "Tableau", "Excel"]
+  },
+  {
+    "id": "f3_005",
+    "query": "AI产品经理需要掌握哪些技能",
+    "expected_required": ["产品规划", "需求分析", "数据分析", "AI基础知识"],
+    "expected_preferred": ["SQL", "Python基础", "机器学习理解", "用户研究"],
+    "expected_tools": ["Axure", "SQL", "Excel", "JIRA"]
+  }
+]

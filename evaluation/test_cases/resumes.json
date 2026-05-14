@@ -1,0 +1,38 @@
+[
+  {
+    "id": "f2_001",
+    "label": "3yr Python data analyst",
+    "resume_text": "Education: B.S. Statistics, Peking University, 2021. Work Experience: Data Analyst at ByteDance (2021-2024) — built A/B testing frameworks, dashboards in Tableau, SQL query optimization. Skills: Python (pandas, numpy, sklearn), SQL, Tableau, Excel, statistics, A/B testing. Projects: user retention analysis pipeline, automated reporting system.",
+    "query": "根据我的简历推荐合适的岗位",
+    "expected_top_roles": ["数据分析师", "数据科学家", "商业智能工程师"],
+    "known_skills": ["Python", "SQL", "Tableau", "统计学", "A/B testing"],
+    "known_gaps": ["深度学习", "PyTorch", "模型部署", "Spark"]
+  },
+  {
+    "id": "f2_002",
+    "label": "fresh grad ML focus",
+    "resume_text": "Education: M.S. Computer Science, Shanghai Jiao Tong University, 2026. Research: NLP and large language model fine-tuning, published 1 paper at ACL workshop. Skills: Python, PyTorch, TensorFlow, Hugging Face Transformers, LLM fine-tuning (LoRA, QLoRA), SQL (basic). Projects: sentiment analysis system, RAG-based Q&A chatbot. Internship: 3-month NLP intern at Alibaba DAMO Academy.",
+    "query": "我是应届生，推荐适合我的岗位，优先考虑大厂",
+    "expected_top_roles": ["NLP工程师", "算法工程师", "大模型工程师"],
+    "known_skills": ["Python", "PyTorch", "LLM微调", "NLP", "RAG"],
+    "known_gaps": ["工程化部署", "Docker", "分布式训练", "业务分析"]
+  },
+  {
+    "id": "f2_003",
+    "label": "senior backend engineer transitioning to data",
+    "resume_text": "Education: B.S. Software Engineering, Tsinghua University, 2018. Work Experience: Senior Backend Engineer at Tencent (2018-2026) — Java/Go microservices, high-concurrency systems, Kafka, Redis, MySQL optimization, Flink stream processing. Skills: Java, Go, Python (basic), SQL, Flink, Kafka, Redis, Docker, Kubernetes, system design. No ML experience.",
+    "query": "我是后端工程师想转型数据方向，推荐适合的岗位和学习路径",
+    "expected_top_roles": ["数据工程师", "大数据开发工程师", "数据平台工程师"],
+    "known_skills": ["Java", "Go", "SQL", "Flink", "Kafka", "Docker", "K8s"],
+    "known_gaps": ["Python数据分析", "机器学习", "数据仓库建模", "BI工具"]
+  },
+  {
+    "id": "f2_004",
+    "label": "product manager with data background",
+    "resume_text": "Education: MBA, Fudan University, 2022; B.S. Mathematics, 2019. Work Experience: Product Manager at Meituan (2022-2026) — data-driven product decisions, defined metrics, worked with data teams. Skills: SQL (intermediate), Excel, user research, product roadmap, A/B testing, Python (very basic). No coding background beyond scripts.",
+    "query": "帮我推荐符合我背景的岗位，我对AI产品方向感兴趣",
+    "expected_top_roles": ["AI产品经理", "数据产品经理", "增长分析师"],
+    "known_skills": ["SQL", "A/B testing", "产品思维", "数据指标设计"],
+    "known_gaps": ["编程能力", "机器学习", "模型理解", "技术沟通"]
+  }
+]

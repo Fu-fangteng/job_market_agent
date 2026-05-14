@@ -1,0 +1,123 @@
+{
+  "timestamp": "2026-05-09_120000",
+  "functions": {
+    "f1": {
+      "average_score": 4.3,
+      "results": [
+        {
+          "id": "f1_001",
+          "function": "f1_demand_query",
+          "query": "最近3个月北京互联网大厂数据分析岗需求趋势",
+          "success": true,
+          "latency_s": 8.2,
+          "output_preview": "success: true\nanalysis_summary: ...\nrole_demand_ranking: ...\nskill_frequency_ranking: ...\ntrend_notes: ...",
+          "scores": {
+            "structure_completeness": 4.6,
+            "filter_adherence": {"score": 4.3, "reason": "Location and time range constraints correctly applied."},
+            "content_quality": {"score": 4.1, "reason": "Good depth with concrete role examples and trend data."},
+            "f1_avg": 4.33
+          },
+          "error": ""
+        },
+        {
+          "id": "f1_002",
+          "function": "f1_demand_query",
+          "query": "2026年上海金融行业AI算法岗位需求量排名",
+          "success": true,
+          "latency_s": 7.5,
+          "output_preview": "success: true\nanalysis_summary: ...\nrole_demand_ranking: ...",
+          "scores": {
+            "structure_completeness": 4.2,
+            "filter_adherence": {"score": 4.5, "reason": "Industry and location filters well-respected."},
+            "content_quality": {"score": 4.2, "reason": "Solid analysis of financial AI roles."},
+            "f1_avg": 4.3
+          },
+          "error": ""
+        }
+      ]
+    },
+    "f2": {
+      "average_score": 3.9,
+      "results": [
+        {
+          "id": "f2_001",
+          "function": "f2_resume_recommendation",
+          "query": "根据我的简历推荐合适的岗位\n\nResume:\nEducation: B.S. Statistics...",
+          "success": true,
+          "latency_s": 12.1,
+          "output_preview": "Recommended roles: 数据分析师, 数据科学家, BI工程师...",
+          "scores": {
+            "recommendation_diversity": 4.0,
+            "role_match_score": {"score": 4.1, "reason": "Recommended roles align well with Python/SQL background."},
+            "skill_gap_accuracy": {"score": 3.8, "reason": "Gaps identified but ML upskilling path could be more specific."},
+            "f2_avg": 3.97
+          },
+          "error": ""
+        },
+        {
+          "id": "f2_002",
+          "function": "f2_resume_recommendation",
+          "query": "我是应届生，推荐适合我的岗位，优先考虑大厂",
+          "success": true,
+          "latency_s": 11.4,
+          "output_preview": "Recommended: NLP工程师, 大模型工程师...",
+          "scores": {
+            "recommendation_diversity": 3.5,
+            "role_match_score": {"score": 4.0, "reason": "NLP and LLM roles match the research background."},
+            "skill_gap_accuracy": {"score": 3.7, "reason": "Engineering deployment gaps correctly identified."},
+            "f2_avg": 3.73
+          },
+          "error": ""
+        }
+      ]
+    },
+    "f3": {
+      "average_score": 4.2,
+      "results": [
+        {
+          "id": "f3_001",
+          "function": "f3_skill_analysis",
+          "query": "机器学习工程师所需技能分析",
+          "success": true,
+          "latency_s": 9.3,
+          "output_preview": "required: Python, PyTorch...\npreferred: Docker, MLOps...",
+          "scores": {
+            "structure_completeness": 4.4,
+            "skill_coverage": {"score": 4.5, "reason": "Core ML skills comprehensively covered."},
+            "required_preferred_distinction": {"score": 4.2, "reason": "Clear separation between must-have and preferred skills."},
+            "content_quality": {"score": 4.0, "reason": "Good tool recommendations and experience guidance."},
+            "f3_avg": 4.23
+          },
+          "error": ""
+        },
+        {
+          "id": "f3_002",
+          "function": "f3_skill_analysis",
+          "query": "大数据开发工程师岗位技能要求",
+          "success": true,
+          "latency_s": 8.8,
+          "output_preview": "required: Java, Spark, Flink...\npreferred: Kafka, Hive...",
+          "scores": {
+            "structure_completeness": 4.6,
+            "skill_coverage": {"score": 4.3, "reason": "Big data stack well covered."},
+            "required_preferred_distinction": {"score": 4.1, "reason": "Reasonable distinction between core and supplementary tools."},
+            "content_quality": {"score": 4.2, "reason": "Practical and actionable skill breakdown."},
+            "f3_avg": 4.2
+          },
+          "error": ""
+        }
+      ]
+    }
+  },
+  "system": {
+    "total_test_cases": 6,
+    "failed_calls": 0,
+    "tool_call_success_rate_pct": 100.0,
+    "avg_latency_s": 9.55,
+    "total_wall_time_s": 57.3,
+    "overall_score": 4.13,
+    "f1_avg": 4.3,
+    "f2_avg": 3.9,
+    "f3_avg": 4.2
+  }
+}

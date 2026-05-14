@@ -1,0 +1,101 @@
+{
+  "timestamp": "2026-05-10_151919",
+  "functions": {
+    "f1": {
+      "function": "f1_demand_query",
+      "results": [
+        {
+          "id": "f1_001",
+          "function": "f1_demand_query",
+          "query": "最近3个月北京互联网大厂数据分析岗需求趋势",
+          "success": true,
+          "latency_s": 27.22,
+          "output_preview": "success:\ntrue\n\nanalysis_summary:\n近3个月北京互联网大厂对数据分析岗位的需求整体呈现平稳偏积极态势。初级数据分析岗位需求维持较高基数但增速放缓，而高级/资深数据分析师以及具备机器学习工程能力的数据分析专家需求有明显上升。AI驱动决策、大模型应用等方向正在重塑技能要求。\n\nfilters_applied:\n- time_range: 近3个月（未提供具体起止日期）\n- location: 北京\n- company_type: 互联网大厂（如字节跳动、百度、美团、京东、快手等）\n- industry: 互联网/科技\n- seniority: 不限（覆盖初级至资深）\n\nsample_info:\n- job_count: insufficient data（用户未提供结构化岗位数据）\n- time_span: insufficient data\n- data_sou",
+          "scores": {
+            "structure_completeness": 5.0,
+            "filter_adherence": {
+              "score": 4.5,
+              "reason": "The output correctly applies all specified filters (time range, location, company type, industry, and seniority) and provides a detailed analysis, though it lacks specific date boundaries for the time range and relies on general market knowledge rather than actual data."
+            },
+            "content_quality": {
+              "score": 2.5,
+              "reason": "The analysis provides a plausible qualitative ranking and skill trends but lacks concrete data points, named companies beyond generic examples, and evidence to support claims, with all counts marked as insufficient data."
+            },
+            "f1_avg": 4.0
+          },
+          "error": ""
+        }
+      ],
+      "average_score": 4.0
+    },
+    "f2": {
+      "function": "f2_resume_recommendation",
+      "results": [
+        {
+          "id": "f2_001",
+          "function": "f2_resume_recommendation",
+          "query": "根据我的简历推荐合适的岗位\n\nResume:\nEducation: B.S. Statistics, Peking University, 2021. Work Experience: Data Analyst at ByteDance (2021-2024) — built A/B testing frameworks, dashboards in Tableau, SQL query optimization. Skills: Python (pandas, numpy, sklearn), SQL, Tableau, Excel, statistics, A/B testing. Projects: user retention analysis pipeline, automated reporting system.",
+          "success": true,
+          "latency_s": 13.53,
+          "output_preview": "我需要先帮你分析一下简历，然后做一些市场搜索，才能给出准确的推荐。\n\n<tool_request>\n{\n  \"tool_calls\": [\n    {\n      \"function\": {\n        \"name\": \"job_market_search\",\n        \"arguments\": {\n          \"keywords\": [\"数据分析师\", \"数据科学家\", \"商业分析师\"],\n          \"location\": \"北京\",\n          \"industry\": \"互联网\",\n          \"seniority\": \"中级\",\n          \"top_n\": 5\n        }\n      }\n    }\n  ]\n}\n</tool_request>",
+          "scores": {
+            "recommendation_diversity": 4.0,
+            "role_match_score": {
+              "score": 3.0,
+              "reason": "The agent initiates a reasonable search process but has not yet provided any job role recommendations, so it only partially meets the criterion of delivering matched and justified roles."
+            },
+            "skill_gap_accuracy": {
+              "score": 3.0,
+              "reason": "The agent correctly initiates a market search to identify skill gaps, but has not yet produced any specific, actionable gap analysis for the candidate's recommended roles."
+            },
+            "f2_avg": 3.33
+          },
+          "error": ""
+        }
+      ],
+      "average_score": 3.33
+    },
+    "f3": {
+      "function": "f3_skill_analysis",
+      "results": [
+        {
+          "id": "f3_001",
+          "function": "f3_skill_analysis",
+          "query": "机器学习工程师所需技能分析",
+          "success": true,
+          "latency_s": 17.25,
+          "output_preview": "好的，我已经为你完成了机器学习工程师这个角色的技能画像分析。以下是基于标准化角色库的详细结果。\n\nsuccess:\ntrue\n\ninput_summary:\n针对“机器学习工程师”这一标准化角色，使用内置角色技能画像工具进行分析，未使用具体的实时职位描述。\n\nextraction_result:\n```json\n{\n  \"success\": true,\n  \"query\": \"机器学习工程师\",\n  \"matched_role\": \"Machine Learning Engineer\",\n  \"normalized_role_category\": \"AI/ML Engineer\",\n  \"matched_aliases\": [\n    \"机器学习工程师\"\n  ],\n  \"required\": [\n    \"Python\",\n    \"Machine Learning\",\n    \"Stat",
+          "scores": {
+            "structure_completeness": 5.0,
+            "skill_coverage": {
+              "score": 5.0,
+              "reason": "The output comprehensively covers all expected must-have technical skills (Python, PyTorch, TensorFlow, SQL, Statistics) and preferred skills (Docker, MLOps, Spark, Kubernetes), while also including relevant soft skills like Git and model deployment, fully meeting industry expectations."
+            },
+            "required_preferred_distinction": {
+              "score": 4.5,
+              "reason": "The output clearly separates required and preferred skills with a sensible, actionable split, though 'Scikit-learn' and 'Git' in required could be debated as more preferred for some roles."
+            },
+            "content_quality": {
+              "score": 4.5,
+              "reason": "The analysis is comprehensive and well-structured, covering required/preferred skills, tools, experience, education, and trends with clear explanations, though it lacks real-time market data and could include more specific trend insights."
+            },
+            "f3_avg": 4.67
+          },
+          "error": ""
+        }
+      ],
+      "average_score": 4.73
+    }
+  },
+  "system": {
+    "total_test_cases": 3,
+    "failed_calls": 0,
+    "tool_call_success_rate_pct": 100.0,
+    "avg_latency_s": 19.33,
+    "total_wall_time_s": 72.3,
+    "overall_score": 4.02,
+    "f1_avg": 4.0,
+    "f2_avg": 3.33,
+    "f3_avg": 4.73
+  }
+}

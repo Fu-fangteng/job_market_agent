@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-05-10_162220",
+  "functions": {
+    "f1": {
+      "function": "f1_demand_query",
+      "results": [
+        {
+          "id": "f1_001",
+          "function": "f1_demand_query",
+          "query": "最近3个月北京互联网大厂数据分析岗需求趋势",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        }
+      ],
+      "average_score": null
+    },
+    "f2": {
+      "function": "f2_resume_recommendation",
+      "results": [
+        {
+          "id": "f2_001",
+          "function": "f2_resume_recommendation",
+          "query": "根据我的简历推荐合适的岗位\n\nResume:\nEducation: B.S. Statistics, Peking University, 2021. Work Experience: Data Analyst at ByteDance (2021-2024) — built A/B testing frameworks, dashboards in Tableau, SQL query optimization. Skills: Python (pandas, numpy, sklearn), SQL, Tableau, Excel, statistics, A/B testing. Projects: user retention analysis pipeline, automated reporting system.",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        }
+      ],
+      "average_score": null
+    },
+    "f3": {
+      "function": "f3_skill_analysis",
+      "results": [
+        {
+          "id": "f3_001",
+          "function": "f3_skill_analysis",
+          "query": "机器学习工程师所需技能分析",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        }
+      ],
+      "average_score": null
+    }
+  },
+  "system": {
+    "total_test_cases": 3,
+    "failed_calls": 3,
+    "tool_call_success_rate_pct": 0.0,
+    "avg_latency_s": 0.0,
+    "total_wall_time_s": 0.1,
+    "overall_score": 0.0,
+    "f1_avg": 0.0,
+    "f2_avg": 0.0,
+    "f3_avg": 0.0
+  }
+}

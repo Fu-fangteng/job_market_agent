@@ -1,0 +1,174 @@
+{
+  "timestamp": "2026-05-10_162259",
+  "functions": {
+    "f1": {
+      "function": "f1_demand_query",
+      "results": [
+        {
+          "id": "f1_001",
+          "function": "f1_demand_query",
+          "query": "最近3个月北京互联网大厂数据分析岗需求趋势",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f1_002",
+          "function": "f1_demand_query",
+          "query": "2026年上海金融行业AI算法岗位需求量排名",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f1_003",
+          "function": "f1_demand_query",
+          "query": "国内一线城市应届生数据科学岗位热度及技能要求",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f1_004",
+          "function": "f1_demand_query",
+          "query": "近6个月深圳外资企业数据工程师和大数据开发岗位需求对比",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f1_005",
+          "function": "f1_demand_query",
+          "query": "全国互联网行业近3个月机器学习工程师和NLP工程师的技能需求趋势",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        }
+      ],
+      "average_score": null
+    },
+    "f2": {
+      "function": "f2_resume_recommendation",
+      "results": [
+        {
+          "id": "f2_001",
+          "function": "f2_resume_recommendation",
+          "query": "根据我的简历推荐合适的岗位\n\nResume:\nEducation: B.S. Statistics, Peking University, 2021. Work Experience: Data Analyst at ByteDance (2021-2024) — built A/B testing frameworks, dashboards in Tableau, SQL query optimization. Skills: Python (pandas, numpy, sklearn), SQL, Tableau, Excel, statistics, A/B testing. Projects: user retention analysis pipeline, automated reporting system.",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f2_002",
+          "function": "f2_resume_recommendation",
+          "query": "我是应届生，推荐适合我的岗位，优先考虑大厂\n\nResume:\nEducation: M.S. Computer Science, Shanghai Jiao Tong University, 2026. Research: NLP and large language model fine-tuning, published 1 paper at ACL workshop. Skills: Python, PyTorch, TensorFlow, Hugging Face Transformers, LLM fine-tuning (LoRA, QLoRA), SQL (basic). Projects: sentiment analysis system, RAG-based Q&A chatbot. Internship: 3-month NLP intern at Alibaba DAMO Academy.",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f2_003",
+          "function": "f2_resume_recommendation",
+          "query": "我是后端工程师想转型数据方向，推荐适合的岗位和学习路径\n\nResume:\nEducation: B.S. Software Engineering, Tsinghua University, 2018. Work Experience: Senior Backend Engineer at Tencent (2018-2026) — Java/Go microservices, high-concurrency systems, Kafka, Redis, MySQL optimization, Flink stream processing. Skills: Java, Go, Python (basic), SQL, Flink, Kafka, Redis, Docker, Kubernetes, system design. No ML experience.",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f2_004",
+          "function": "f2_resume_recommendation",
+          "query": "帮我推荐符合我背景的岗位，我对AI产品方向感兴趣\n\nResume:\nEducation: MBA, Fudan University, 2022; B.S. Mathematics, 2019. Work Experience: Product Manager at Meituan (2022-2026) — data-driven product decisions, defined metrics, worked with data teams. Skills: SQL (intermediate), Excel, user research, product roadmap, A/B testing, Python (very basic). No coding background beyond scripts.",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        }
+      ],
+      "average_score": null
+    },
+    "f3": {
+      "function": "f3_skill_analysis",
+      "results": [
+        {
+          "id": "f3_001",
+          "function": "f3_skill_analysis",
+          "query": "机器学习工程师所需技能分析",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f3_002",
+          "function": "f3_skill_analysis",
+          "query": "大数据开发工程师岗位技能要求",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f3_003",
+          "function": "f3_skill_analysis",
+          "query": "大模型算法工程师（LLM Engineer）需要哪些技能",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f3_004",
+          "function": "f3_skill_analysis",
+          "query": "数据分析师岗位要求什么技能",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        },
+        {
+          "id": "f3_005",
+          "function": "f3_skill_analysis",
+          "query": "AI产品经理需要掌握哪些技能",
+          "success": false,
+          "latency_s": 0.0,
+          "output_preview": "",
+          "scores": {},
+          "error": "No module named 'json_repair'"
+        }
+      ],
+      "average_score": null
+    }
+  },
+  "system": {
+    "total_test_cases": 14,
+    "failed_calls": 14,
+    "tool_call_success_rate_pct": 0.0,
+    "avg_latency_s": 0.0,
+    "total_wall_time_s": 0.1,
+    "overall_score": 0.0,
+    "f1_avg": 0.0,
+    "f2_avg": 0.0,
+    "f3_avg": 0.0
+  }
+}
